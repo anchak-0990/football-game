@@ -29,7 +29,11 @@
   .bigBtn:active{transform:scale(.98)}
   .ghostBtn{display:block;width:100%;margin:8px 0;padding:11px;border:1px solid #35a06b;border-radius:14px;background:#0d2b1e;color:#d1fae5;font-size:16px;font-weight:700;cursor:pointer}
   .posGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 0}
-  .modeGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}
+  .modeGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0}
+  @media(max-width:620px){.modeGrid{grid-template-columns:1fr}}
+  .leagueGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0}
+  @media(max-width:620px){.leagueGrid{grid-template-columns:1fr 1fr}}
+  .posBtn:disabled{opacity:.45;cursor:default}
   #btnSwitch{display:none;grid-column:1/-1;height:46px;border-radius:999px;background:rgba(124,58,237,.85);font-size:13px}
   body.teamMode #btnSwitch{display:block}
   @media(max-width:620px){.posGrid{grid-template-columns:1fr 1fr}}
@@ -61,6 +65,62 @@
   body.touch #touch{display:flex}
   #saveNote{color:#86c9a6;font-size:12px;text-align:center;margin-top:5px;min-height:15px}
   #toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(0,0,0,.78);border:1px solid #4ade80;color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;z-index:6;pointer-events:none;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis}
+
+  #rotateHint{display:none;background:#713f12;border:1px solid #facc15;color:#fef9c3;border-radius:12px;padding:10px 12px;margin:0 0 8px;font-size:14px;line-height:1.4;text-align:center}
+  .tBtn,#joy{user-select:none;-webkit-user-select:none}
+  @media(orientation:portrait) and (max-width:700px){
+    #rotateHint{display:block}
+    #wrap{padding:6px}
+    #hud{font-size:12.5px;gap:5px}.pill{padding:5px 8px}
+    #catalogBtn{padding:6px 8px;font-size:12.5px}.iconBtn{padding:6px 8px}
+    #joy{width:104px;height:104px}#joyKnob{width:44px;height:44px;left:30px;top:30px}
+    #touchBtns{grid-template-columns:62px 74px;gap:7px}
+    #btnShoot{width:74px;height:74px}#btnPass,#btnFeint,#btnSprint{width:62px;height:62px}
+    .panel{padding:14px 12px}.controlsText{font-size:13px;line-height:1.55}
+  }
+  /* Телефон горизонтально: поле на весь екран, HUD компактний зверху,
+     джойстик ліворуч унизу, великі кнопки дій праворуч унизу. */
+  @media(orientation:landscape) and (max-height:560px){
+    html,body{height:100%;overflow:hidden}
+    #wrap{max-width:none;height:100dvh;padding:4px 6px;display:flex;flex-direction:column}
+    #rotateHint{display:none!important}
+    #topbar{flex-wrap:nowrap;gap:5px;margin-bottom:4px;min-height:32px}
+    #catalogBtn{padding:5px 8px;font-size:12px;white-space:nowrap}
+    #hud{flex-wrap:nowrap;gap:5px;font-size:12px;min-width:0}
+    .pill{padding:4px 8px;overflow:hidden;text-overflow:ellipsis}
+    #hudLeague{max-width:30vw}
+    .iconBtn{padding:5px 9px;font-size:14px}
+    #stage{flex:1;min-height:0;width:min(100%,calc((100dvh - 42px)*16/9));margin:0 auto;aspect-ratio:auto;border-radius:10px}
+    #saveNote{display:none}
+    #touch{padding:8px 10px}
+    #joy{width:112px;height:112px;background:rgba(255,255,255,.10)}
+    #joyKnob{width:48px;height:48px;left:32px;top:32px}
+    #touchBtns{grid-template-columns:66px 78px;gap:7px}
+    #btnShoot{width:78px;height:78px;font-size:13px}
+    #btnPass,#btnFeint,#btnSprint{width:66px;height:66px;font-size:11.5px}
+    #btnSwitch{height:40px;font-size:12px}
+    .overlay{padding:6px}
+    .panel{max-width:min(940px,99%);padding:10px 14px;border-radius:14px}
+    .panel h1{font-size:25px}.panel h2{font-size:19px;margin-bottom:5px}
+    .sub{font-size:13px;margin:3px 0 7px;line-height:1.35}
+    .career{margin:6px 0;gap:4px}.step{font-size:11.5px;padding:4px 8px}
+    .posGrid,.modeGrid,.leagueGrid{gap:6px;margin:6px 0}
+    .posBtn{padding:7px 5px;font-size:13px}.posBtn small{font-size:10.5px}
+    .bigBtn{padding:10px;margin:6px 0;font-size:17px}
+    .ghostBtn{padding:8px;margin:6px 0;font-size:14px}
+    .controlsText{font-size:12px;line-height:1.45;padding:8px 11px;margin:7px 0}
+    .shop{grid-template-columns:1fr 1fr;gap:7px;margin:7px 0}
+    .upg{padding:8px}.upg .ds{min-height:28px;font-size:11.5px}.upg button{padding:7px;font-size:13px}
+    #banner{top:30%}
+    #toast{bottom:8px;font-size:12.5px;padding:6px 12px}
+  }
+  @media(orientation:landscape) and (max-height:400px){
+    #hudCards{display:none}
+    #joy{width:96px;height:96px}#joyKnob{width:42px;height:42px;left:27px;top:27px}
+    #touchBtns{grid-template-columns:58px 68px;gap:6px}
+    #btnShoot{width:68px;height:68px}#btnPass,#btnFeint,#btnSprint{width:58px;height:58px;font-size:10.5px}
+    .panel h1{font-size:22px}.controlsText{font-size:11.5px}
+  }
 </style>
 </head>
 <body>
@@ -78,6 +138,7 @@
     <button class="iconBtn" id="pauseBtn" title="Пауза">⏸️</button>
   </div>
 
+  <div id="rotateHint">📱↔️ <b>Поверни телефон горизонтально</b> — поле стане на весь екран, а джойстик і кнопки будуть зручніші. Гра не ламається і вертикально, але горизонтально набагато краще.</div>
   <div id="stage">
     <canvas id="game" width="960" height="540"></canvas>
     <div id="banner" class="hidden"></div>
@@ -97,11 +158,17 @@
     <div class="overlay" id="menuOv">
       <div class="panel">
         <h1>⚽ ФУТБОЛІСТ</h1>
-        <p class="sub">Пройди шлях від двору до фіналу Чемпіонату світу. Обери режим: один свій футболіст на позиції — або вся команда, як у FIFA, з перемиканням між гравцями.</p>
+        <p class="sub">Пройди шлях від двору до фіналу Чемпіонату світу. Обери режим: «Один гравець» — простий формат, ти нападник; «Моя позиція» — одна роль у команді; «Команда» — перемикання між партнерами. Кількість гравців обирається окремо.</p>
         <div class="career" id="careerSteps"></div>
         <p class="sub" id="menuInfo"></p>
+        <h2 style="font-size:18px">🏟️ Ліга матчу</h2>
+        <div class="leagueGrid" id="leagueMenu"></div>
+        <p class="sub" id="leagueInfo"></p>
         <h2 style="font-size:18px">🎮 Режим гри</h2>
         <div class="modeGrid" id="modeMenu"></div>
+        <h2 style="font-size:18px">👥 Кількість гравців</h2>
+        <div class="posGrid" id="sizeMenu"></div>
+        <p class="sub" id="sizeInfo"></p>
         <h2 style="font-size:18px" id="positionTitle">🧭 Твоя позиція в наступному матчі</h2>
         <div class="posGrid" id="positionMenu"></div>
         <p class="sub" id="roleInfo"></p>
@@ -111,11 +178,11 @@
           ⌨️ <b>WASD</b> або <b>стрілки</b> — рух у будь-якій розкладці<br>
           🟢 <b>Q / C</b> — пас партнеру (напрям руху підказує, кому). Без м’яча — попросити пас<br>
           ⚽ <b>Пробіл / X / Enter утримувати</b> — сила удару, відпустити — удар; вгору/вниз — кут воріт. Без м’яча — відбір, у воротаря — стрибок<br>
-          💨 <b>Shift</b> — ривок &nbsp; ✨ <b>E / Z</b> — фінт: швидко перебігаєш із м’ячем убік<br>
+          💨 <b>Shift</b> — ривок &nbsp; ✨ <b>E / Z</b> — фінт: швидко перебігаєш із м’ячем убік. Спочатку його треба вивчити в тренуванні дриблінгу<br>
           🎮 Зі стрілками: права рука на стрілках, ліва — C пас, Z фінт, X удар, Shift ривок<br>
           🔀 У режимі «Команда»: <b>Tab / V / L</b> — перемкнутися на іншого партнера (у захисті — на найближчого до м’яча), при пасі керування саме переходить до того, хто прийняв м’яч<br>
           📱 На телефоні: джойстик і кнопки ПАС / УДАР / ФІНТ / РИВОК, у режимі «Команда» ще ПЕРЕМКНУТИ<br>
-          🚩 <b>Правила як у футболі:</b> офсайд, аут, кутовий, удар від воріт, штрафний і пенальті за фол. Після гола розіграш із центру в команди, якій забили. Воротар руками — лише у своєму штрафному, пас назад — ногами. 🟨 Жовта картка — за грубий фол ззаду, зрив атаки й повторні фоли; друга жовта або дуже грубий фол/фол останньої надії — 🟥 червона, гравець іде з поля й команда грає в меншості. 🎯 <b>Нічия після основного часу — серія пенальті</b> по 5 ударів, далі до першого промаху: ти б’єш і відбиваєш по черзі.
+          🚩 <b>Правила як у футболі:</b> офсайд, аут, кутовий, удар від воріт, штрафний і пенальті за фол. У форматі <b>1×1</b> чесне спрощення: без воротарів, офсайду й пасів — ти сам проти суперника, ворота захищає він сам. Після гола розіграш із центру в команди, якій забили. Воротар руками — лише у своєму штрафному, пас назад — ногами. 🟨 Жовта картка — за грубий фол ззаду, зрив атаки й повторні фоли; друга жовта або дуже грубий фол/фол останньої надії — 🟥 червона, гравець іде з поля й команда грає в меншості. 🎯 <b>Нічия після основного часу — серія пенальті</b> по 5 ударів, далі до першого промаху: ти б’єш і відбиваєш по черзі.
         </div>
         <h2 style="font-size:19px">🏋️ Тренування (діє на всіх позиціях)</h2>
         <div class="shop" id="shopMenu"></div>
@@ -130,7 +197,7 @@
           ⌨️ WASD / стрілки — рух · Q / C — пас або попросити пас<br>
           ⚽ Пробіл / X / Enter: з м’ячем удар, без м’яча відбір, у воротаря стрибок<br>
           💨 Shift — ривок · ✨ E / Z — фінт · 🔀 Tab / V / L — перемкнути гравця (режим «Команда») · Esc / P — пауза · M — звук<br>
-          📱 Джойстик + ПАС / УДАР / ФІНТ / РИВОК / ПЕРЕМКНУТИ. УДАР утримувати — сила, відпустити — б’єш.<br>
+          📱 Джойстик + ПАС / УДАР / ФІНТ / РИВОК / ПЕРЕМКНУТИ. УДАР утримувати — сила, відпустити — б’єш. Фінт відкриває перше тренування дриблінгу.<br>
           🎯 Нічия — серія пенальті: б’єш ударом із прицілом угору/вниз, відбиваєш рухом воротаря і стрибком УДАР.<br>
           🚩 Офсайд: не стій за спинами захисників без м’яча. Аут, кутовий і штрафний виконує кнопка ПАС (напрям підказує партнера), пенальті — УДАР. 🟨/🟥 Грубі фоли караються картками, вилучений іде з поля.
         </div>
@@ -146,8 +213,11 @@
         <h2 id="endTitle">Матч завершено</h2>
         <p class="sub" id="endText"></p>
         <div class="career" id="careerStepsEnd"></div>
+        <h2 style="font-size:17px">🏟️ Ліга наступного матчу</h2>
+        <div class="leagueGrid" id="leagueEnd"></div>
         <h2 style="font-size:17px">🎮 Режим і позиція в наступному матчі</h2>
         <div class="modeGrid" id="modeEnd"></div>
+        <div class="posGrid" id="sizeEnd"></div>
         <div class="posGrid" id="positionEnd"></div>
         <button class="bigBtn" id="nextBtn">▶ ДАЛІ</button>
         <button class="ghostBtn" id="endMenuBtn">🏠 Меню і тренування</button>
@@ -161,12 +231,12 @@
 "use strict";
 //BALANCE_START
 const LEAGUES=[
- {name:"Двір",opp:"Дворові хлопці",aiSpeed:172,aiSkill:0.29,aiReact:0.58,gkSpeed:142,gkReact:0.40,goalCoins:25,winCoins:60,kit:"#dc2626",crowd:"#3f6212"},
- {name:"Шкільна ліга",opp:"Школа №7",aiSpeed:180,aiSkill:0.35,aiReact:0.52,gkSpeed:164,gkReact:0.36,goalCoins:40,winCoins:100,kit:"#ea580c",crowd:"#155e75"},
- {name:"Юнацька академія",opp:"Академія «Зоря»",aiSpeed:189,aiSkill:0.42,aiReact:0.46,gkSpeed:186,gkReact:0.31,goalCoins:55,winCoins:150,kit:"#7c3aed",crowd:"#831843"},
- {name:"Професійна ліга",opp:"ФК «Грім»",aiSpeed:198,aiSkill:0.50,aiReact:0.40,gkSpeed:208,gkReact:0.26,goalCoins:75,winCoins:220,kit:"#0f766e",crowd:"#1e3a8a"},
- {name:"Ліга чемпіонів",opp:"«Реал» зірок",aiSpeed:206,aiSkill:0.57,aiReact:0.34,gkSpeed:230,gkReact:0.21,goalCoins:100,winCoins:320,kit:"#111827",crowd:"#581c87"},
- {name:"Чемпіонат світу — ФІНАЛ",opp:"Збірна чемпіонів",aiSpeed:214,aiSkill:0.64,aiReact:0.29,gkSpeed:250,gkReact:0.17,goalCoins:140,winCoins:500,kit:"#b91c1c",crowd:"#713f12"}
+ {name:"Двір",opp:"Дворові хлопці",aiSpeed:158,aiSkill:0.24,aiReact:0.66,gkSpeed:132,gkReact:0.46,goalCoins:25,winCoins:60,kit:"#dc2626",crowd:"#3f6212"},
+ {name:"Шкільна ліга",opp:"Школа №7",aiSpeed:168,aiSkill:0.31,aiReact:0.58,gkSpeed:152,gkReact:0.40,goalCoins:40,winCoins:100,kit:"#ea580c",crowd:"#155e75"},
+ {name:"Юнацька академія",opp:"Академія «Зоря»",aiSpeed:182,aiSkill:0.40,aiReact:0.49,gkSpeed:178,gkReact:0.33,goalCoins:55,winCoins:150,kit:"#7c3aed",crowd:"#831843"},
+ {name:"Професійна ліга",opp:"ФК «Грім»",aiSpeed:198,aiSkill:0.50,aiReact:0.40,gkSpeed:206,gkReact:0.26,goalCoins:75,winCoins:220,kit:"#0f766e",crowd:"#1e3a8a"},
+ {name:"Ліга чемпіонів",opp:"«Реал» зірок",aiSpeed:208,aiSkill:0.57,aiReact:0.34,gkSpeed:232,gkReact:0.21,goalCoins:100,winCoins:320,kit:"#111827",crowd:"#581c87"},
+ {name:"Чемпіонат світу — ФІНАЛ",opp:"Збірна чемпіонів",aiSpeed:216,aiSkill:0.63,aiReact:0.28,gkSpeed:248,gkReact:0.17,goalCoins:140,winCoins:500,kit:"#b91c1c",crowd:"#713f12"}
 ];
 const POSITIONS={
  fwd:{icon:"🎯",name:"Нападник",short:"НАП",task:"Твоє завдання: відкриватися біля чужих воріт, приймати паси й забивати. Не стій за спинами захисників без м’яча — це офсайд! Без м’яча пресингуй захисників.",desc:"забиває голи"},
@@ -176,7 +246,7 @@ const POSITIONS={
 };
 const UPGRADES=[
  {id:"speed",icon:"🏃",name:"Швидкість",baseCost:20,max:10},
- {id:"dribble",icon:"✨",name:"Дриблінг і пас",baseCost:22,max:10},
+ {id:"dribble",icon:"✨",name:"Дриблінг",baseCost:38,max:10},
  {id:"shot",icon:"💥",name:"Сила удару",baseCost:22,max:10},
  {id:"stamina",icon:"❤️",name:"Витривалість",baseCost:18,max:10}
 ];
@@ -188,11 +258,19 @@ function feintCooldown(lv){return 2.2-0.09*lv;}
 function shotBallSpeed(lv,power){return (590+30*lv)*(0.55+0.7*power);}
 function staminaMax(lv){return 100+12*lv;}
 function staminaRegen(lv){return 14+1.3*lv;}
-function upgradeCost(u,lv){return Math.round(u.baseCost*Math.pow(1.26,lv)/5)*5;}
+function upgradeCost(u,lv){
+  // Перше тренування дриблінгу — навчання нової навички (фінта), тому
+  // коштує помітно більше за перші рівні інших тренувань.
+  if(u.id==="dribble"&&lv===0)return 85;
+  if(u.id==="dribble")return Math.round(38*Math.pow(1.24,lv-1)/5)*5;
+  return Math.round(u.baseCost*Math.pow(1.26,lv)/5)*5;
+}
+function feintUnlocked(){return save.up.dribble>=1;}
 //BALANCE_END
 
 const W=960,H=540, FIELD={x:42,y:62,w:876,h:416};
-const GOAL_Y=H/2, GOAL_HALF=68, GOAL_R=FIELD.x+FIELD.w, GOAL_L=FIELD.x;
+const GOAL_Y=H/2, GOAL_R=FIELD.x+FIELD.w, GOAL_L=FIELD.x;
+function goalHalf(){return {1:46,3:58,5:64,7:68}[save.teamSize]||68;} // менші склади — вужчі ворота
 // Локації кар’єри: кількість глядачів нижче — це саме стільки фігур/точок
 // малюється на трибунах, а рівень шуму росте разом із розміром арени.
 const VENUES=[
@@ -212,20 +290,23 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
 let save=loadSave();
-function defaultSave(){return {league:0,coins:30,up:{speed:0,dribble:0,shot:0,stamina:0},goals:0,wins:0,assists:0,saves:0,tackles:0,position:"fwd",mode:"position",champion:false,muted:false,started:false};}
+function defaultSave(){return {league:0,playLeague:0,coins:30,up:{speed:0,dribble:0,shot:0,stamina:0},goals:0,wins:0,assists:0,saves:0,tackles:0,position:"fwd",mode:"position",teamSize:7,champion:false,muted:false,started:false};}
 function loadSave(){
   try{
     const s=JSON.parse(localStorage.getItem(SAVE_KEY));
     if(s&&s.up){
       const d=Object.assign(defaultSave(),s), num=(v,a,b)=>{v=Math.floor(Number(v));return isFinite(v)?clamp(v,a,b):a;};
       d.league=num(d.league,0,LEAGUES.length-1); d.coins=num(d.coins,0,1e9);
+      d.playLeague=(s.playLeague===undefined?d.league:num(d.playLeague,0,LEAGUES.length-1));
       d.goals=num(d.goals,0,1e9); d.wins=num(d.wins,0,1e9);
       d.assists=num(d.assists,0,1e9); d.saves=num(d.saves,0,1e9); d.tackles=num(d.tackles,0,1e9);
       for(const u of UPGRADES) d.up[u.id]=num(d.up[u.id],0,u.max);
       if(!POSITIONS[d.position])d.position="fwd";
-      if(d.mode!=="team"&&d.mode!=="position")d.mode="position";
+      if(!["solo","position","team"].includes(d.mode))d.mode="position";
+      if(![1,3,5,7].includes(d.teamSize))d.teamSize=7;
       d.champion=!!d.champion; d.muted=!!d.muted; d.started=!!d.started;
       if(d.champion)d.league=LEAGUES.length-1;
+      d.playLeague=clamp(d.playLeague,0,d.champion?LEAGUES.length-1:d.league);
       return d;
     }
   }catch(e){}
@@ -293,7 +374,11 @@ function updateCrowdAudio(){
 const sCoin=()=>{tone(990,0.1,"square",0.07);setTimeout(()=>tone(1320,0.16,"square",0.07),90);};
 const sTackle=()=>{noise(0.12,0.18,350);};
 
-function league(){return LEAGUES[Math.min(save.league,LEAGUES.length-1)];}
+function unlockedLeagueIndex(){return save.champion?LEAGUES.length-1:clamp(save.league,0,LEAGUES.length-1);}
+function leagueIndex(){return clamp(save.playLeague===undefined?save.league:save.playLeague,0,unlockedLeagueIndex());}
+function league(){return LEAGUES[leagueIndex()];}
+function isReplayLeague(){return leagueIndex()<save.league;}
+function rewardScale(){return (isReplayLeague()?0.4:1)*({1:0.15,3:0.55,5:0.8,7:1}[teamSize()]||1);} // повтор слабшої ліги — для гри, не для фарму монет
 function up(id){return save.up[id];}
 function hideOverlays(){$("menuOv").classList.add("hidden");$("pauseOv").classList.add("hidden");$("endOv").classList.add("hidden");}
 function showBanner(main,sub,ms){
@@ -310,17 +395,29 @@ function toast(txt){
 // ---------- команди й матч ----------
 let mode="menu"; // menu | play | pause | banner | end
 let M=null;
-const FORMATION=[
- {role:"gk",x:78,y:GOAL_Y},
- {role:"def",x:222,y:152},{role:"def",x:222,y:388},
- {role:"mid",x:432,y:158},{role:"mid",x:432,y:382},
- {role:"fwd",x:648,y:188},{role:"fwd",x:648,y:352}
-];
-function makePlayer(team,slot,index){
+function teamSize(){return [1,3,5,7].includes(save.teamSize)?save.teamSize:7;}
+function soloMode(){return save.mode==="solo";}
+function formationRoles(team){
+  const size=teamSize();
+  let roles=size===1?["fwd"]:size===3?["gk","mid","fwd"]:size===5?["gk","def","mid","mid","fwd"]:
+    ["gk","def","def","mid","mid","fwd","fwd"];
+  if(team===0&&save.mode==="position"){
+    if(size===1)roles=[save.position];
+    else if(!roles.includes(save.position))roles[roles.indexOf("mid")]=save.position;
+  }
+  return roles;
+}
+function slotFor(role,occurrence,total){
+  const ys=total===1?[GOAL_Y]:[152,388];
+  if(role==="gk")return{role,x:78,y:GOAL_Y};
+  if(role==="def")return{role,x:222,y:total===1?GOAL_Y:ys[occurrence]};
+  if(role==="mid")return{role,x:432,y:total===1?GOAL_Y:[158,382][occurrence]};
+  return{role,x:648,y:total===1?GOAL_Y:[188,352][occurrence]};
+}
+function makePlayer(team,slot,index,isUser){
   const dir=team===0?1:-1;
   const homeX=team===0?slot.x:W-slot.x;
-  const isUser=team===0&&slot.role===save.position&&index===FORMATION.findIndex(s=>s.role===save.position);
-  return {id:team+"-"+index,team,role:slot.role,isUser,dir,
+  return {id:team+"-"+index,team,role:slot.role,isUser:!!isUser,dir,
     x:homeX,y:slot.y,vx:0,vy:0,homeX,homeY:slot.y,face:dir,
     stamina:100,feintCd:0,feintT:0,dash:null,trail:[],movePhase:Math.random()*6,
     decisionT:Math.random()*0.3,tackleCd:0,tackleT:0,pressT:0,diveT:0,diveCd:0,
@@ -328,17 +425,31 @@ function makePlayer(team,slot,index){
 }
 function createTeams(){
   const players=[];
-  for(let team=0;team<2;team++) FORMATION.forEach((slot,i)=>players.push(makePlayer(team,slot,i)));
+  for(let team=0;team<2;team++){
+    const roles=formationRoles(team),counts={};
+    roles.forEach(r=>counts[r]=(counts[r]||0)+1);
+    const seen={};
+    let userIndex=-1;
+    if(team===0){
+      const want=soloMode()?"fwd":save.mode==="team"?(roles.includes("mid")?"mid":"fwd"):save.position;
+      userIndex=roles.indexOf(want);if(userIndex<0)userIndex=0;
+    }
+    roles.forEach((role,i)=>{
+      const occ=seen[role]||0;seen[role]=occ+1;
+      players.push(makePlayer(team,slotFor(role,occ,counts[role]),i,i===userIndex));
+    });
+  }
   return players;
 }
 function teamPlayers(team){return M.players.filter(p=>p.team===team&&!p.sentOff);}
 function teamMode(){return save.mode==="team";}
 const MODES={
+ solo:{icon:"👤",name:"Один гравець",desc:"простий формат: ти нападник"},
  position:{icon:"⭐",name:"Моя позиція",desc:"керуєш одним футболістом"},
- team:{icon:"🎮",name:"Команда (як у FIFA)",desc:"перемикаєшся між партнерами"}
+ team:{icon:"🎮",name:"Команда",desc:"перемикаєшся між партнерами"}
 };
 // Передати керування іншому партнеру (режим «Команда»). Витривалість
-// перераховується між шкалою бота 0..100 і шкалою гравця з прокачкою,
+// перераховується між шкалою бота 0..100 і шкалою гравця з тренуванням,
 // щоб перемикання не дарувало й не крало сили.
 function setActive(p){
   if(!M||!p||p.team!==0||M.user===p)return false;
@@ -352,6 +463,7 @@ function setActive(p){
 }
 function switchPlayer(manual){
   if(!M||!teamMode())return;
+  if(teamSize()===1){if(manual)toast("👤 У форматі 1×1 перемикатися ні на кого — ти сам");return;}
   if(M.shootout){toast("🎯 Серія пенальті: тут ти б’єш і відбиваєш сам");return;}
   const B=M.ball;
   if(M.restart&&M.restart.team===0&&M.restart.taker){setActive(M.restart.taker);return;}
@@ -360,7 +472,7 @@ function switchPlayer(manual){
   let target=null;
   if(B.owner&&B.owner.team===0&&B.owner.role!=="gk"){
     // з м’ячем у своєї команди: перемикання — на найближчого партнера
-    // без м’яча (як L1 у FIFA: відправити партнера відкриватися)
+    // без м’яча (відправити партнера відкриватися)
     target=field.find(q=>q!==B.owner)||null;
   }else{
     // у захисті / вільний м’яч: найближчий до м’яча; якщо це вже ти —
@@ -381,17 +493,14 @@ function newMatch(){
      snapshot:{coins:save.coins,goals:save.goals,assists:save.assists,saves:save.saves,tackles:save.tackles,wins:save.wins,league:save.league,champion:save.champion,started:save.started,up:Object.assign({},save.up)},stats:{passes:0,passOk:0,shots:[0,0],saves:[0,0],tackles:[0,0]}};
   M.user=M.players.find(p=>p.isUser);
   M.user.stamina=staminaMax(up("stamina"));
-  if(teamMode()){
-    // старт із півзахисника, який розігрує з центру
-    const mid=teamPlayers(0).find(q=>q.role==="mid");
-    if(mid)setActive(mid);
-  }
   resetKickoff(0);
   mode="play"; hideOverlays(); sWhistle();
-  showBanner("⚽ МАТЧ ПОЧАВСЯ!",teamMode()?"🎮 Режим «Команда»: перемикайся Tab/V/L або кнопкою ПЕРЕМКНУТИ · "+L.name:
-    POSITIONS[save.position].icon+" Ти — "+POSITIONS[save.position].name.toLowerCase()+" · "+L.name,1700);
+  showBanner("⚽ МАТЧ ПОЧАВСЯ!",(teamMode()?"🎮 Режим «Команда»: перемикайся Tab/V/L або кнопкою ПЕРЕМКНУТИ":
+    soloMode()?"👤 Режим «Один гравець»: ти нападник, веди м’яч і забивай":
+    POSITIONS[save.position].icon+" Ти — "+POSITIONS[save.position].name.toLowerCase())+" · "+teamSize()+"×"+teamSize()+" · "+L.name,1700);
   toast(M.restart&&M.restart.prompt?M.restart.prompt:
     teamMode()?"🎮 Ти керуєш гравцем із ⭐: пас — керування перейде до партнера, у захисті перемикайся на найближчого до м’яча":
+    soloMode()?(teamSize()===1?"👤 1×1: без воротарів і офсайду — обіграй суперника й бий по воротах":"👤 Ти нападник: відкривайся, проси пас Q/C і забивай"):
     POSITIONS[save.position].task);
   updateHud(); updateTouchLabels();
 }
@@ -407,8 +516,9 @@ function resetKickoff(team){
   const B=M.ball;
   B.x=W/2;B.y=GOAL_Y;B.vx=B.vy=0;B.owner=null;B.receiver=null;B.from=null;B.shotBy=null;B.deflected=false;B.offside=[];B.flight=null;
   const mids=teamPlayers(team).filter(p=>p.role==="mid");
-  const taker=(team===0&&!teamMode()&&M.user.role==="mid")?M.user:mids[0];
-  const partner=mids.find(p=>p!==taker);
+  const taker=(team===0&&!teamMode()&&(soloMode()||M.user.role==="mid"))?M.user:
+    (mids[0]||teamPlayers(team).find(p=>p.role==="fwd")||teamPlayers(team)[0]);
+  const partner=teamPlayers(team).find(p=>p!==taker&&p.role!=="gk");
   taker.x=W/2-taker.dir*20;taker.y=GOAL_Y;
   if(partner){partner.x=W/2-partner.dir*82;partner.y=GOAL_Y+48;}
   M.charge=-1;M.callT=0;M.deadT=0;M.deadSetup=null;
@@ -438,7 +548,7 @@ function placeBallAtFoot(p){
   B.x=p.x+p.face*off;B.y=p.y+5; // м’яч чесно може перетнути лінію: гол, аут або від воріт
 }
 function awardCoins(amount,reason){
-  amount=Math.round(amount); if(amount<=0)return 0;
+  amount=Math.max(1,Math.round(amount*rewardScale())); if(amount<=0)return 0;
   save.coins+=amount;save.started=true;M.earned+=amount;persist(reason+" +🪙"+amount);updateHud();
   return amount;
 }
@@ -470,46 +580,56 @@ function spawnConfetti(){
 }
 function endMatch(){
   mode="end";M.finished=true;clearAssist();sWhistle();
-  const L=league(),pens=M.shootout?M.shootout.score:null;
+  const L=league(),idx=leagueIndex(),replay=isReplayLeague(),pens=M.shootout?M.shootout.score:null;
   const won=M.forfeitWinner>=0?M.forfeitWinner===0:(M.score>M.oppScore||M.shootoutWinner===0);
   const pensText=(pens?" Серія пенальті: <b>"+pens[0]+" : "+pens[1]+"</b>.":"")+
     (M.forfeitWinner>=0?(M.forfeitWinner===0?" У суперника лишилося замало гравців після вилучень — технічна перемога.":" У твоєї команди лишилося замало гравців після вилучень — матч завершено достроково."):"");
   let title,text;
   if(won){
-    save.wins++;const reward=L.winCoins;save.coins+=reward;M.earned+=reward;
-    if(save.league>=LEAGUES.length-1){
-      save.champion=true;title="🏆 ЧЕМПІОН СВІТУ!";
-      text="Фінал виграно "+M.score+" : "+M.oppScore+(teamMode()?" у режимі «Команда»":" на позиції «"+POSITIONS[save.position].name+"»")+"!"+pensText+" Нагорода 🪙"+reward+". Мрія здійснилася, чемпіоне! ⭐";
+    save.wins++;const reward=Math.max(1,Math.round(L.winCoins*rewardScale()));save.coins+=reward;M.earned+=reward;
+    if(replay){
+      title="🎉 ПЕРЕМОГА "+M.score+" : "+M.oppScore+"!";
+      text="Повторний матч у лізі «"+L.name+"» виграно!"+pensText+" Нагорода менша, ніж у кар’єрі: 🪙"+reward+". Прогрес кар’єри не змінився — поточна ліга далі <b>"+LEAGUES[unlockedLeagueIndex()].name+"</b>.";
+    }else if(idx>=LEAGUES.length-1){
+      save.champion=true;save.playLeague=idx;title="🏆 ЧЕМПІОН СВІТУ!";
+      text="Фінал виграно "+M.score+" : "+M.oppScore+(teamMode()?" у режимі «Команда»":soloMode()?" у режимі «Один гравець»":" на позиції «"+POSITIONS[save.position].name+"»")+" ("+teamSize()+"×"+teamSize()+")"+"!"+pensText+" Нагорода 🪙"+reward+". Мрія здійснилася, чемпіоне! ⭐ Тепер можна повертатися в пройдені ліги й грати з початківцями.";
     }else{
-      save.league++;title="🎉 ПЕРЕМОГА "+M.score+" : "+M.oppScore+"!";
-      text="«"+L.opp+"» переможено!"+pensText+" Нагорода 🪙"+reward+". Далі — <b>"+league().name+"</b>: боти швидші й розумніші. Прокачайся в тренуванні!";
+      save.league=idx+1;save.playLeague=save.league;title="🎉 ПЕРЕМОГА "+M.score+" : "+M.oppScore+"!";
+      text="«"+L.opp+"» переможено!"+pensText+" Нагорода 🪙"+reward+". Далі — <b>"+league().name+"</b>: гравці швидші, а фінти вміють краще. Потренуйся перед наступним матчем!";
     }
     sGoal();
   }else{
     title="😞 Поразка "+M.score+" : "+M.oppScore;
-    text="«"+L.opp+"» цього разу сильніші."+pensText+" Монети за голи, паси, сейви й відбори лишаються з тобою. Прокачайся — і реванш: <b>"+L.name+"</b>.";
+    text=replay
+      ?"Цього разу навіть у повторній лізі «"+L.name+"» суперник був сильніший."+pensText+" Кар’єра не відкотилася. Монети за чесні дії лишаються з тобою."
+      :"«"+L.opp+"» цього разу сильніші."+pensText+" Монети за голи, паси, сейви й відбори лишаються з тобою. Потренуйся — і реванш: <b>"+L.name+"</b>.";
   }
   text+="<br>За матч зароблено: <b>🪙"+M.earned+"</b>.";
   save.started=true;persist();
   $("endTitle").textContent=title;$("endText").innerHTML=text;
-  $("nextBtn").textContent=won?(save.champion?"🏆 Переграти фінал":"▶ ДАЛІ: "+league().name):"🔁 РЕВАНШ: "+L.name;
-  careerHtml($("careerStepsEnd"));renderPositions();
+  $("nextBtn").textContent=won
+    ?(replay?"▶ ЩЕ МАТЧ: "+L.name:save.champion?"🏆 Переграти фінал":"▶ ДАЛІ: "+league().name)
+    :(replay?"🔁 ЩЕ РАЗ: "+L.name:"🔁 РЕВАНШ: "+L.name);
+  careerHtml($("careerStepsEnd"));renderLeagues();renderPositions();
   hideOverlays();$("endOv").classList.remove("hidden");
   refreshMenu();updateHud();
 }
 function togglePause(){
   if(mode==="play"){cancelCharge();mode="pause";renderShops();
-    $("pauseRole").textContent=teamMode()?"🎮 Режим «Команда (як у FIFA)»: керуєш гравцем із ⭐, перемикання Tab/V/L або ПЕРЕМКНУТИ, при пасі керування переходить до партнера.":
-      POSITIONS[save.position].icon+" Ти — "+POSITIONS[save.position].name+". "+POSITIONS[save.position].task;
+    $("pauseRole").textContent=teamMode()?"🎮 Режим «Команда» ("+teamSize()+"×"+teamSize()+"): керуєш гравцем із ⭐, перемикання Tab/V/L або ПЕРЕМКНУТИ, при пасі керування переходить до партнера.":
+      soloMode()?"👤 Режим «Один гравець» ("+teamSize()+"×"+teamSize()+"): ти нападник, веди м’яч, проси пас і забивай.":
+      POSITIONS[save.position].icon+" Ти — "+POSITIONS[save.position].name+" ("+teamSize()+"×"+teamSize()+"). "+POSITIONS[save.position].task;
     $("pauseOv").classList.remove("hidden");}
   else if(mode==="pause"){mode="play";$("pauseOv").classList.add("hidden");}
   else toast("⏸️ Пауза доступна під час матчу");
 }
 
-// ---------- прокачка ----------
+// ---------- тренування ----------
 function statPreview(u,lv){
   if(u.id==="speed")return "біг "+playerSpeed(lv)+" пікс/с, стрибок воротаря швидший";
-  if(u.id==="dribble")return "відбір за "+stealContactTime(lv).toFixed(2)+" с контакту, фінт кожні "+feintCooldown(lv).toFixed(1)+" с, паси точніші";
+  if(u.id==="dribble")return lv===0
+    ?"фінта ще не вмієш: кнопка ФІНТ чесно підкаже про тренування"
+    :"фінт кожні "+feintCooldown(lv).toFixed(1)+" с, м’яч ближче до ноги, паси точніші, відбір за "+stealContactTime(lv).toFixed(2)+" с контакту";
   if(u.id==="shot")return "удар до "+Math.round(shotBallSpeed(lv,1)*0.14)+" км/год";
   return "запас ривка "+staminaMax(lv)+", відновлення "+staminaRegen(lv).toFixed(0)+"/с";
 }
@@ -519,10 +639,11 @@ function buyUpgrade(id){
   const cost=upgradeCost(u,lv);
   if(save.coins<cost){toast("Не вистачає монет: треба 🪙"+cost);sBad();return false;}
   save.coins-=cost;save.up[id]=lv+1;save.started=true;
+  if(id==="dribble"&&lv===0)updateTouchLabels();
   if(M&&M.user&&id==="stamina")M.user.stamina=Math.min(staminaMax(lv+1),M.user.stamina+12);
   persist(u.name+" → рівень "+(lv+1)+"/"+u.max);
   sCoin();renderShops();updateHud();
-  toast(u.icon+" "+u.name+" "+(lv+1)+"/"+u.max+" · "+statPreview(u,lv+1));
+  toast(id==="dribble"&&lv===0?"✨ Ти навчився фінту! Тепер E/Z або кнопка ФІНТ працюють":u.icon+" "+u.name+" "+(lv+1)+"/"+u.max+" · "+statPreview(u,lv+1));
   return true;
 }
 function renderShop(el){
@@ -534,12 +655,34 @@ function renderShop(el){
       "<div class='ds'>Зараз: "+statPreview(u,lv)+(maxed?"<br>Досягнуто максимум.":"<br>Після: "+statPreview(u,lv+1))+"</div>";
     const btn=document.createElement("button");
     if(maxed){btn.textContent="МАКС "+lv+"/"+u.max;btn.disabled=true;}
-    else{btn.textContent="Прокачати → "+(lv+1)+"/"+u.max+" · 🪙"+cost;btn.disabled=save.coins<cost;
+    else{btn.textContent=(u.id==="dribble"&&lv===0?"Навчитися фінту":"Тренуватися")+" → "+(lv+1)+"/"+u.max+" · 🪙"+cost;btn.disabled=save.coins<cost;
       btn.onclick=()=>{audio();buyUpgrade(u.id);};}
     div.appendChild(btn);el.appendChild(div);
   }
 }
 function renderShops(){renderShop($("shopMenu"));renderShop($("shopPause"));}
+function renderLeagues(){
+  const unlocked=unlockedLeagueIndex(),selected=leagueIndex();
+  for(const id of ["leagueMenu","leagueEnd"]){
+    const el=$(id);if(!el)continue;el.innerHTML="";
+    LEAGUES.forEach((L,i)=>{
+      const btn=document.createElement("button");
+      const locked=i>unlocked,passed=save.champion||i<save.league;
+      btn.className="posBtn"+(i===selected?" sel":"");
+      btn.disabled=locked;
+      btn.innerHTML=(locked?"🔒 ":passed?"✅ ":i===save.league?"⭐ ":"")+L.name.replace(" — ФІНАЛ","")+
+        "<small>"+(locked?"спочатку пройди попередню лігу":i<save.league?"пройдено · легше, нагорода менша":save.champion&&i===LEAGUES.length-1?"фінал чемпіона":"поточна ліга кар’єри")+"</small>";
+      btn.onclick=()=>{audio();save.playLeague=i;persist("ліга матчу: "+L.name);venueArtCache=null;renderLeagues();refreshMenu();
+        if(!$("endOv").classList.contains("hidden"))$("nextBtn").textContent="▶ ГРАТИ: "+L.name;
+        toast(i<save.league?"🏟️ Повертаєшся в «"+L.name+"»: суперники слабші, нагорода менша, кар’єра не відкочується":"🏟️ Матч: "+L.name+" проти «"+L.opp+"»");};
+      el.appendChild(btn);
+    });
+  }
+  const L=league(),V=VENUES[leagueIndex()];
+  $("leagueInfo").innerHTML=isReplayLeague()
+    ?"🔁 Повторна ліга: ти вже тренований, а суперники тут початківці. Нагороди — <b>40%</b> від звичайних цієї ліги, щоб не фармити монети."
+    :"⭐ Це поточна ліга твоєї кар’єри. Пройдені ліги можна вибирати знову в будь-який момент.";
+}
 function renderModes(){
   for(const id of ["modeMenu","modeEnd"]){
     const el=$(id);if(!el)continue;el.innerHTML="";
@@ -549,15 +692,34 @@ function renderModes(){
       btn.innerHTML=m.icon+" "+m.name+"<small>"+m.desc+"</small>";
       btn.onclick=()=>{audio();save.mode=key;persist("режим: "+m.name);renderModes();renderPositions();refreshMenu();
         toast(key==="team"?"🎮 Режим «Команда»: перемикайся Tab/V/L або кнопкою ПЕРЕМКНУТИ, при пасі керування перейде до партнера":
+          key==="solo"?"👤 Режим «Один гравець»: простий формат, ти нападник без вибору позиції":
           "⭐ Режим «Моя позиція»: керуєш одним своїм футболістом");};
       el.appendChild(btn);
     }
   }
   document.body.classList.toggle("teamMode",teamMode());
-  const hide=teamMode();
+  const hide=teamMode()||soloMode();
   $("positionTitle").style.display=hide?"none":"";
   $("positionMenu").style.display=hide?"none":"";
   $("positionEnd").style.display=hide?"none":"";
+}
+function renderSizes(){
+  for(const id of ["sizeMenu","sizeEnd"]){
+    const el=$(id);if(!el)continue;el.innerHTML="";
+    for(const size of [1,3,5,7]){
+      const btn=document.createElement("button");
+      btn.className="posBtn"+(save.teamSize===size?" sel":"");
+      btn.innerHTML="👥 "+size+"×"+size+"<small>"+(size===1?"дуель без воротарів":size===3?"воротар + 2 польові":size===5?"компактна команда":"повна команда")+"</small>";
+      btn.onclick=()=>{audio();save.teamSize=size;persist("кількість гравців: "+size+"×"+size);renderSizes();refreshMenu();
+        toast(size===1?"👥 1×1: без воротарів, офсайду й пасів — чесне спрощення, нагорода 15%":
+          "👥 Формат "+size+"×"+size+": формації й баланс перераховано, нагорода "+Math.round(rewardScale()*100)+"%");};
+      el.appendChild(btn);
+    }
+  }
+  const size=teamSize();
+  $("sizeInfo").innerHTML=size===1
+    ?"👤 <b>1×1:</b> ти проти одного суперника, воротарів немає, офсайду й пасів немає. Аут, кутовий, штрафний, пенальті й картки працюють. Нагорода — 15%, бо голів у дуелі багато."
+    :"👥 <b>"+size+"×"+size+":</b> у кожній команді "+(size===3?"воротар, півзахисник і нападник":size===5?"воротар, захисник, два півзахисники й нападник":"воротар, два захисники, два півзахисники й два нападники")+". Офсайд і всі правила працюють як звичайно. Нагорода — "+Math.round(rewardScale()*100)+"%.";
 }
 function renderPositions(){
   for(const id of ["positionMenu","positionEnd"]){
@@ -570,8 +732,9 @@ function renderPositions(){
       el.appendChild(btn);
     }
   }
-  $("roleInfo").textContent=teamMode()?"🎮 У режимі «Команда» позицію обирати не треба: ти керуєш усією командою по черзі, як у FIFA. Нічия — серія пенальті. Кар’єра й прокачка спільні з режимом «Моя позиція».":
-    POSITIONS[save.position].task+" Позицію можна змінити перед кожним матчем; кар’єра й прокачка спільні.";
+  $("roleInfo").textContent=teamMode()?"🎮 У режимі «Команда» позицію обирати не треба: ти керуєш усією командою по черзі, з перемиканням гравців. Нічия — серія пенальті. Кар’єра й тренування спільні.":
+    soloMode()?"👤 У режимі «Один гравець» ти завжди нападник — як на самому старті гри: ведеш м’яч, обводиш суперників і забиваєш, партнери допомагають, якщо формат більший за 1×1.":
+    POSITIONS[save.position].task+" Позицію можна змінити перед кожним матчем; кар’єра й тренування спільні.";
 }
 function careerHtml(el){
   el.innerHTML="";
@@ -585,20 +748,19 @@ function careerHtml(el){
 }
 function refreshMenu(){
   careerHtml($("careerSteps"));careerHtml($("careerStepsEnd"));
-  const L=league(),V=VENUES[venueIndex()];
+  const L=league(),V=VENUES[leagueIndex()],scale=rewardScale();
   const venueLine="<br>🏟️ "+V.place+" · глядачів: <b>"+V.crowd.toLocaleString("uk-UA")+"</b>";
-  $("menuInfo").innerHTML=save.champion
-    ?"🏆 Ти — чемпіон світу! Голи: <b>"+save.goals+"</b>, гольові паси: <b>"+save.assists+"</b>, сейви: <b>"+save.saves+"</b>, перемог: <b>"+save.wins+"</b>."+venueLine
-    :"Наступний матч: <b>"+L.name+"</b> проти <b>"+L.opp+"</b>. Твій гол = 🪙"+L.goalCoins+", гольовий пас = 🪙"+Math.round(L.goalCoins*0.6)+", перемога = 🪙"+L.winCoins+"."+venueLine+
+  $("menuInfo").innerHTML=(save.champion?"🏆 Ти — чемпіон світу! ":"")+
+    "Наступний матч: <b>"+L.name+"</b> проти <b>"+L.opp+"</b>. Твій гол = 🪙"+Math.max(1,Math.round(L.goalCoins*scale))+", гольовий пас = 🪙"+Math.max(1,Math.round(L.goalCoins*0.6*scale))+", перемога = 🪙"+Math.max(1,Math.round(L.winCoins*scale))+"."+venueLine+
      (save.started?"<br>Голи: <b>"+save.goals+"</b> · паси на гол: <b>"+save.assists+"</b> · сейви: <b>"+save.saves+"</b> · відбори: <b>"+save.tackles+"</b> · монет: <b>🪙"+save.coins+"</b>":"");
-  $("playBtn").textContent=save.started?("▶ ПРОДОВЖИТИ: "+L.name):"▶ ГРАТИ: "+L.name;
+  $("playBtn").textContent=isReplayLeague()?("▶ ГРАТИ ЗНОВУ: "+L.name+" (легше)"):save.started?("▶ ПРОДОВЖИТИ: "+L.name):"▶ ГРАТИ: "+L.name;
   $("newBtn").classList.toggle("hidden",!save.started);
-  renderShops();updateHud();
+  renderLeagues();renderSizes();renderShops();updateHud();
 }
 function updateHud(){
   const L=league();
   const activeRole=M&&M.user?M.user.role:save.position;
-  $("hudLeague").textContent="🏟️ "+L.name+" · "+(teamMode()?"🎮 Команда · ":"")+POSITIONS[activeRole].icon+" "+POSITIONS[activeRole].name;
+  $("hudLeague").textContent="🏟️ "+L.name+" · "+teamSize()+"×"+teamSize()+" · "+(teamMode()?"🎮 Команда · ":soloMode()?"👤 Один гравець · ":"")+POSITIONS[activeRole].icon+" "+POSITIONS[activeRole].name;
   $("hudScore").textContent="ТВОЯ КОМАНДА "+(M?M.score:0)+" : "+(M?M.oppScore:0)+" "+L.opp.toUpperCase()+
     (M&&M.shootout?" · пен. "+M.shootout.score[0]+" : "+M.shootout.score[1]:"");
   $("hudTime").textContent=M?(M.shootout?"🎯 ПЕНАЛЬТІ":Math.floor((MATCH_SECONDS-M.t)/MATCH_SECONDS*90)+"′"):"0′";
@@ -626,13 +788,15 @@ function updateTouchLabels(){
     $("btnPass").textContent=r.userTakes?(r.type==="throw"?"ВКИДАТИ":r.type==="corner"?"ПОДАЧА":r.type==="kickoff"?"РОЗІГРАШ":"ПАС"):"ЧЕКАЙ";
     $("btnShoot").textContent=r.userTakes?(r.type==="penalty"?"ПЕНАЛЬТІ":r.type==="corner"||r.type==="free"?"УДАР":"—"):
       (M.user.role==="gk"?"СТРИБОК":"ЧЕКАЙ");
-    $("btnFeint").textContent=M.user.role==="gk"?"ВИХІД":"ФІНТ";
+    $("btnFeint").textContent=M.user.role==="gk"?"ВИХІД":feintUnlocked()?"ФІНТ":"Спочатку тренування дриблінгу";
+    $("btnFeint").style.fontSize=feintUnlocked()||M.user.role==="gk"?"12px":"8.5px";
     return;
   }
   const has=M.ball.owner===M.user;
   $("btnShoot").textContent=M.user.role==="gk"?(has?"ВИБИТИ":"СТРИБОК"):has?"УДАР":"ВІДБІР";
   $("btnPass").textContent=has?"ПАС":"ПРОСИТИ";
-  $("btnFeint").textContent=M.user.role==="gk"?"ВИХІД":"ФІНТ";
+  $("btnFeint").textContent=M.user.role==="gk"?"ВИХІД":feintUnlocked()?"ФІНТ":"Спочатку тренування дриблінгу";
+  $("btnFeint").style.fontSize=feintUnlocked()||M.user.role==="gk"?"12px":"8.5px";
 }
 
 // ---------- ввід ----------
@@ -682,13 +846,14 @@ function joyMove(e){
   const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),max=r.width/2-8;
   if(d>max){dx*=max/d;dy*=max/d;}
-  knob.style.left=(36+dx)+"px";knob.style.top=(36+dy)+"px";
+  const base=(joy.clientWidth-knob.clientWidth)/2;
+  knob.style.left=(base+dx)+"px";knob.style.top=(base+dy)+"px";
   joyVec={x:dx/max,y:dy/max};
   if(Math.hypot(joyVec.x,joyVec.y)<0.18)joyVec={x:0,y:0};
 }
 joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);audio();joyMove(e);});
 joy.addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e);});
-const joyEnd=e=>{if(e.pointerId===joyId){joyId=null;joyVec={x:0,y:0};knob.style.left="36px";knob.style.top="36px";}};
+const joyEnd=e=>{if(e.pointerId===joyId){joyId=null;joyVec={x:0,y:0};const base=(joy.clientWidth-knob.clientWidth)/2;knob.style.left=base+"px";knob.style.top=base+"px";}};
 joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
 function bindHold(el,on,off){
   el.addEventListener("pointerdown",e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId);}catch(_){}audio();on();});
@@ -717,6 +882,7 @@ function offsideLine(team){
   return xs[1]!==undefined?xs[1]:xs[0];
 }
 function isOffsidePosition(p,ballX){
+  if(teamSize()===1)return false; // у дуелі 1×1 офсайду немає — чесне спрощення
   if(!p||p.role==="gk")return false;
   if(p.team===0)return p.x>W/2&&p.x>ballX+4&&p.x>offsideLine(0)+4;
   return p.x<W/2&&p.x<ballX-4&&p.x<offsideLine(1)-4;
@@ -735,6 +901,7 @@ function offsideWhistle(p){
 }
 function userTakesRestart(team,x,types){
   const U=M.user;
+  if(soloMode())return team===0;
   if(teamMode())return false; // виконавець — найближчий партнер, керування перейде до нього в startRestart
   if(team!==0||U.role==="gk")return false;
   if(types==="corner"||types==="penalty")return U.role==="fwd"||U.role==="mid";
@@ -777,14 +944,14 @@ function startCorner(team,sideY){
     prompt:taker.isUser?"🚩 Ти подаєш кутовий: ПАС (Q/C) — навіс партнеру, УДАР — бити самому":null});
 }
 function startGoalKick(team){
-  const gk=teamPlayers(team).find(p=>p.role==="gk");
+  const gk=teamPlayers(team).find(p=>p.role==="gk")||nearestFieldPlayer(team,ownGoalX(team),GOAL_Y,"def");
   const gx=ownGoalX(team),dir=team===0?1:-1;
   startRestart({type:"goalkick",team,x:gx+dir*44,y:GOAL_Y,taker:gk,t:1.35,whistle:true,
     takerSpot:{x:gx+dir*30,y:GOAL_Y},
     label:"🧤 Удар від воріт",
     explain:(team===0?"Нападник останнім торкнувся м’яча за лицьовою — твій воротар вводить м’яч у гру":
       "Удар від воріт суперника: вийди з їхнього штрафного майданчика"),
-    prompt:gk.isUser?"🧤 Ти вводиш м’яч від воріт: напрям + ПАС (Q/C) партнеру":null});
+    prompt:gk.isUser?(teamSize()===1?"🧤 Ти вводиш м’яч від воріт: веди його сам уперед":"🧤 Ти вводиш м’яч від воріт: напрям + ПАС (Q/C) партнеру"):null});
 }
 function startFreeKick(team,x,y,label,explain){
   const dir=team===0?1:-1;
@@ -837,7 +1004,7 @@ function sendOff(p){
         " Твого футболіста вилучено, але матч не закінчено: дограєш за партнера ("+POSITIONS[target.role].name.toLowerCase()+"), наступний матч знову на своїй позиції.";
     }
   }
-  if(teamPlayers(p.team).length<4)M.forfeitWinner=1-p.team;
+  if(teamPlayers(p.team).length<Math.max(1,Math.ceil(teamSize()/2)))M.forfeitWinner=1-p.team;
   updateHud();updateTouchLabels();
   return note;
 }
@@ -974,6 +1141,7 @@ function executeRestartPass(to,quality,flight,note){
   const r=M.restart,taker=r.taker;
   M.restart=null;
   giveBall(taker);
+  if(!to){if(taker.isUser)toast("👤 Нікому пасувати у форматі 1×1 — веди м’яч сам");updateTouchLabels();return false;}
   M.ball.noOffsideNext=(r.type==="throw"||r.type==="corner"||r.type==="goalkick"||r.type==="kickoff");
   const ok=executePass(taker,to,quality);
   if(ok){M.ball.flight=flight||null;if(note)toast(note);}
@@ -1016,7 +1184,7 @@ function executeRestartBot(){
     M.restart=null;giveBall(taker);M.ball.x=r.x;M.ball.y=r.y;
     const side=Math.random()<0.5?-1:1;
     const err=(1-skill)*34;
-    executeShot(taker,0.84,GOAL_Y+side*(GOAL_HALF-14)+rnd(-err,err),skill);
+    executeShot(taker,0.84,GOAL_Y+side*(goalHalf()-14)+rnd(-err,err),skill);
     toast(r.team===0?"🎯 Пенальті твоєї команди!":"🎯 Пенальті у твої ворота!");
     return;
   }
@@ -1025,7 +1193,7 @@ function executeRestartBot(){
   if(distGoal<335&&Math.abs(r.y-GOAL_Y)<215&&Math.random()<0.35+skill*0.55){
     M.restart=null;giveBall(taker);M.ball.x=r.x;M.ball.y=r.y;
     const side=r.y<GOAL_Y?1:-1;
-    executeShot(taker,clamp(0.6+distGoal/620,0.6,0.95),GOAL_Y+side*(GOAL_HALF-16)+rnd(-1,1)*(1-skill)*52,skill);
+    executeShot(taker,clamp(0.6+distGoal/620,0.6,0.95),GOAL_Y+side*(goalHalf()-16)+rnd(-1,1)*(1-skill)*52,skill);
     toast("🦶 Удар зі штрафного!");
   }else{
     executeRestartPass(choosePassTarget(taker,null,false),clamp(0.62+skill*0.33,0,0.95),null,"🦶 Штрафний розіграно пасом");
@@ -1161,6 +1329,7 @@ function doPassAction(){
     executeRestartPass(to,clamp(0.74+up("dribble")*0.025,0.5,0.97),flight,note);
     return;
   }
+  if(teamSize()===1&&M.ball.owner===U){toast("👤 У форматі 1×1 пасувати нікому — веди м’яч і бий сам");return;}
   if(M.ball.owner!==U){
     if(teamMode()&&M.ball.owner&&M.ball.owner.team===0){setActive(M.ball.owner);toast("🔀 Тепер ти з м’ячем — пасуй Q/C");return;}
     M.callT=3;
@@ -1172,7 +1341,7 @@ function doPassAction(){
   }
   const iv=inputVec();
   const to=choosePassTarget(U,(iv.x||iv.y)?iv:null,false);
-  const quality=clamp(0.72+up("dribble")*0.025-(nearestOpponent(U).d<55?0.12:0),0.45,0.97);
+  const quality=clamp(0.72+up("dribble")*0.025+(teamMode()?0.06:0)-(nearestOpponent(U).d<55?0.12:0),0.45,0.97);
   if(executePass(U,to,quality))toast("🟢 Пас "+POSITIONS[to.role].name.toLowerCase()+"у — біжи відкриватися!");
 }
 function startDash(p,dx,dy,dur){
@@ -1192,6 +1361,10 @@ function doFeint(){
     startDash(U,74,iv.y*58,0.24);
     toast("🧤 Вихід назустріч м’ячу!");
     return;
+  }
+  if(!feintUnlocked()){
+    toast("✨ Спочатку тренування дриблінгу: перше коштує 🪙"+upgradeCost(UPGRADES.find(u=>u.id==="dribble"),0)+" у меню або паузі");
+    sBad();return;
   }
   if(M.ball.owner!==U){
     if(teamMode()&&M.ball.owner&&M.ball.owner.team===0){setActive(M.ball.owner);toast("🔀 Тепер ти з м’ячем");}
@@ -1225,6 +1398,7 @@ function startShootAction(){
   }
   if(U.role==="gk"){
     if(M.ball.owner===U){
+      if(teamSize()===1){M.charge=0;return;} // у дуелі воротар грає ногами й б’є сам
       const to=choosePassTarget(U,null,false);
       if(executePass(U,to,0.82))toast("🧤 Вибив м’яч у поле партнеру");
       return;
@@ -1252,7 +1426,7 @@ function goalkeeperDive(gk,isUser){
   if(Math.abs(dy)<0.18)dy=B.y>=gk.y?0.55:-0.55;
   const speedBonus=isUser?up("speed")*3:0;
   gk.diveCd=isUser?0.95:1.15;gk.diveT=0.46;
-  startDash(gk,gk.dir*(18+speedBonus*0.2),dy*((isUser?112:gk.team===0?74:84)+speedBonus),0.26); // свій воротар-бот стрибає коротше
+  startDash(gk,gk.dir*(18+speedBonus*0.2),dy*((isUser?128:gk.team===0?74:84)+speedBonus),0.26); // свій воротар-бот стрибає коротше
   if(isUser){tone(520,0.14,"triangle",0.1,760);toast("🧤 Стрибок за м’ячем!");}
   return true;
 }
@@ -1261,7 +1435,7 @@ function executeShot(p,power,aimY,quality){
   if(B.owner!==p)return false;
   const gx=goalX(p.team)+p.dir*14;
   const dx=gx-B.x,dy=aimY-B.y,d=Math.hypot(dx,dy)||1;
-  const base=p.isUser?shotBallSpeed(up("shot"),power):(485+save.league*24)*(0.62+0.55*power);
+  const base=p.isUser?shotBallSpeed(up("shot"),power):(485+leagueIndex()*24)*(0.62+0.55*power);
   const speed=base*(0.92+quality*0.12);
   B.vx=dx/d*speed;B.vy=dy/d*speed;
   if(M.assistFrom&&p!==M.assistReceiver)clearAssist();
@@ -1278,8 +1452,8 @@ function releaseShot(){
   if(M.shootout){shootoutShootUp();return;}
   const U=M.user,power=M.charge;M.charge=-1;
   const iv=inputVec();
-  let targetY=GOAL_Y+iv.y*(GOAL_HALF-8);
-  const spread=power>0.82?(power-0.82)*260:power*10;
+  let targetY=GOAL_Y+iv.y*(goalHalf()-8);
+  const spread=(power>0.82?(power-0.82)*260:power*10)*(teamMode()?0.7:1);
   targetY+=rnd(-spread,spread);
   if(M.restart&&M.restart.userTakes){
     const r=M.restart;M.restart=null;
@@ -1294,15 +1468,16 @@ function releaseShot(){
 
 // ---------- ШІ ботів: ті самі дії, що й у гравця ----------
 function botSkill(p){
-  if(p.team===1)return league().aiSkill+(teamMode()?0.10:0);
-  const partner=clamp(0.50+save.league*0.035-(teamMode()?0.04:0),0.46,0.68); // партнери теж сильнішають із кар’єрою
+  const sizeAdj={1:-0.04,3:-0.02,5:0,7:0.01}[teamSize()];
+  if(p.team===1)return clamp(league().aiSkill+sizeAdj-(teamMode()?0.07:0),0.15,0.75);
+  const partner=clamp(0.46+leagueIndex()*0.035+(teamMode()?0.09:0)+(M&&M.user&&M.user.role==="gk"?0.05:0)-sizeAdj,0.42,0.70); // партнери теж сильнішають із кар’єрою
   // Воротар тепер ручний (сам не їздить), тож партнери грають у повну силу.
   return partner;
 }
 function botSpeed(p){
   const L=league();
-  let base=p.team===1?L.aiSpeed+(teamMode()?22:0):206+save.league*5;
-  if(p.role==="fwd")base+=8;else if(p.role==="def")base-=6;else if(p.role==="gk")base=p.team===1?L.gkSpeed+(teamMode()?24+(5-save.league)*6:0):210+save.league*3; // свій воротар трохи слабший
+  let base=p.team===1?L.aiSpeed+({1:-7,3:-4,5:0,7:2}[teamSize()])-(teamMode()?14:0):196+leagueIndex()*5+(teamMode()?8:0);
+  if(p.role==="fwd")base+=8;else if(p.role==="def")base-=6;else if(p.role==="gk")base=p.team===1?L.gkSpeed:202+leagueIndex()*3; // свій воротар трохи слабший
   if(M.ball.owner===p)base*=0.93;
   return base;
 }
@@ -1351,7 +1526,7 @@ function botCarrierDecision(p){
   const shootRange=(p.role==="fwd"?292:p.role==="mid"?242:172)+(p.team===1?24:0);
   const angleOk=Math.abs(p.y-GOAL_Y)<205;
   if(p.holdT>0.35&&distGoal<shootRange&&angleOk&&Math.random()<0.16+skill*0.34+(p.team===1?0.07:0)){
-    const corner=(p.y<GOAL_Y?1:-1)*(GOAL_HALF-rnd(8,24));
+    const corner=(p.y<GOAL_Y?1:-1)*(goalHalf()-rnd(8,24));
     const err=(1-skill)*66;
     executeShot(p,clamp(0.55+distGoal/520,0.55,0.96),GOAL_Y+corner+rnd(-err,err),skill);
     return;
@@ -1366,10 +1541,12 @@ function botCarrierDecision(p){
       return;
     }
   }
-  if(pressured&&p.feintCd<=0&&p.stamina>14&&Math.random()<(0.25+skill*0.5)*(near.p&&near.p.isUser?0.45:1)){
-    const dy=(near.p&&near.p.y<p.y?1:-1)*rnd(64,92);
-    p.stamina-=12;p.feintCd=2.5-skill;p.feintT=0.42;
-    startDash(p,p.dir*rnd(24,44),dy,0.22);
+  const feintFactor=[0,0.10,0.45,0.75,1,1.1][leagueIndex()];
+  if(feintFactor>0&&pressured&&p.feintCd<=0&&p.stamina>14&&Math.random()<(0.25+skill*0.5)*feintFactor*(near.p&&near.p.isUser?0.45:1)){
+    const dy=(near.p&&near.p.y<p.y?1:-1)*rnd(64,92)*(leagueIndex()===1?0.55:leagueIndex()===2?0.78:1);
+    p.stamina-=12;p.feintCd=(2.5-skill)+(leagueIndex()<=1?1.6:leagueIndex()===2?0.7:0);
+    p.feintT=leagueIndex()===1?0.22:0.42; // у школі фінт рідкісний і слабкий
+    startDash(p,p.dir*rnd(24,44)*(leagueIndex()===1?0.55:1),dy,0.22);
     return;
   }
   if(!pressured&&Math.random()<0.16+skill*0.2){
@@ -1459,7 +1636,7 @@ function tryBotTackle(p,dt){
       {fouler:p,carrier,behind:(p.x-carrier.x)*carrier.dir<-8});
     return;
   }
-  const chance=carrier.isUser?(teamMode()?0.68:0.56):clamp(0.46+botSkill(p)*0.45-(p.team===0?0.05:0),0,0.85);
+  const chance=carrier.isUser?(teamMode()?0.42:soloMode()?0.52:0.56):clamp(0.46+botSkill(p)*0.45-(p.team===0?0.05:0),0,0.85);
   if(Math.random()<chance){
     sTackle();
     if(carrier.isUser)toast("🦶 У тебе відібрали м’яч!");
@@ -1475,7 +1652,7 @@ function tryBotTackle(p,dt){
 function updateBot(p,dt,defense){
   p.decisionT-=dt;
   if(M.ball.owner===p&&p.decisionT<=0){
-    p.decisionT=(p.team===1?league().aiReact*(teamMode()?0.82:1):0.34)*rnd(0.75,1.3);
+    p.decisionT=(p.team===1?league().aiReact:0.34)*rnd(0.75,1.3);
     botCarrierDecision(p);
   }
   const target=botTarget(p,defense);
@@ -1484,9 +1661,11 @@ function updateBot(p,dt,defense){
   const chasing=M.ball.owner&&M.ball.owner.team!==p.team&&(defense.press===p||defense.second===p||defense.cover===p);
   const openRun=M.ball.owner===p&&nearestOpponent(p).d>105;
   p.wantSprint=(chasing||openRun||M.ball.receiver===p)&&p.stamina>12&&d>70;
-  let speed=botSpeed(p)*(p.wantSprint?(chasing?(p.team===1?1.52:1.48):1.32):1);
+  const idx=leagueIndex();
+  const sprintMul=chasing?(p.team===1?1.28+idx*0.05:1.30+idx*0.035):1.18+idx*0.03;
+  let speed=botSpeed(p)*(p.wantSprint?sprintMul:1);
   if(p.role==="gk"&&M.ball.shotBy&&M.ball.shotBy.team!==p.team){
-    speed=(p.team===1?league().gkSpeed:216+save.league*4);
+    speed=(p.team===1?league().gkSpeed:202+leagueIndex()*4);
     // воротар-бот стрибає, коли удар уже близько
     if(Math.abs(M.ball.x-p.x)<250&&p.diveCd<=0&&Math.random()<(p.team===0?0.16+botSkill(p)*0.42:0.18+botSkill(p)*0.5))goalkeeperDive(p,false);
   }
@@ -1518,7 +1697,7 @@ function clampPlayer(p){
   if(M&&M.shootout&&p.isUser){
     p.x=clamp(p.x,GOAL_R-70,GOAL_R-8);
     p.y=clamp(p.y,GOAL_Y-125,GOAL_Y+125);
-  }else if(p.role==="gk"&&p.isUser){
+  }else if(p.role==="gk"&&p.isUser&&teamSize()>1){
     p.x=clamp(p.x,FIELD.x+18,FIELD.x+255);
     p.y=clamp(p.y,GOAL_Y-150,GOAL_Y+150);
   }else if(p.role==="gk"){
@@ -1575,7 +1754,7 @@ function update(dt){
     const front=nearestOpponent(U);
     if(front.p&&front.d<48&&(front.p.x-U.x)*U.dir>6&&U.feintT<=0)usp*=0.8; // захисник перед тобою гальмує ведення
   }
-  if(U.role==="gk")usp*=0.92;
+  if(U.role==="gk")usp*=1.0;
   const beforeX=U.x,beforeY=U.y;
   U.x+=iv.x*usp*dt;U.y+=iv.y*usp*dt;
   // Воротар-користувач НЕ рухається сам: позицію тримає гравець рухом
@@ -1649,13 +1828,13 @@ function update(dt){
     }
   }else U.pressT=Math.max(0,U.pressT-dt*2);
   // воротар із м’ячем у руках не виходить за штрафний
-  if(B.owner===U&&U.role==="gk"){
+  if(B.owner===U&&U.role==="gk"&&teamSize()>1){
     if(U.x>FIELD.x+104&&!M.boxWarned){M.boxWarned=true;toast("🧤 Обережно: руками можна лише у своєму штрафному!");}
     if(U.x>FIELD.x+130){awardFoul(1,U.x,U.y,"Ти виніс м’яч у руках за межі штрафного.",{fouler:U,handball:true});return;}
   }
 
   // М’яч у руках не можна тримати вічно: 6 с — попередження, 8 с — введення в гру.
-  if(B.owner===U&&U.role==="gk"){
+  if(B.owner===U&&U.role==="gk"&&teamSize()>1){
     if(U.holdT>6&&!M.gkWarned){M.gkWarned=true;toast("⏱️ Воротарю, вводь м’яч у гру пасом Q/C!");}
     if(U.holdT>8){
       const to=choosePassTarget(U,null,false);
@@ -1687,7 +1866,7 @@ function checkOwnedBallOut(owner){
   if(owner.role==="gk")return false;
   if(B.x>=GOAL_R||B.x<=GOAL_L){
     const attackingTeam=B.x>=GOAL_R?0:1;
-    if(Math.abs(B.y-GOAL_Y)<GOAL_HALF){
+    if(Math.abs(B.y-GOAL_Y)<goalHalf()){
       goalScored(owner.team===attackingTeam?owner:null,attackingTeam,owner.team!==attackingTeam);
     }else if(owner.team!==attackingTeam)startCorner(attackingTeam,B.y);
     else startGoalKick(1-attackingTeam);
@@ -1699,7 +1878,7 @@ function checkOwnedBallOut(owner){
 function nearestFieldPlayer(team,x,y,preferRole){
   let best=null,bd=1e9;
   for(const p of teamPlayers(team)){
-    if(p.role==="gk")continue;
+    if(p.role==="gk"&&teamPlayers(team).length>1)continue;
     let d=Math.hypot(p.x-x,p.y-y);
     if(preferRole&&p.role===preferRole)d-=90;
     if(d<bd){bd=d;best=p;}
@@ -1718,7 +1897,7 @@ function stepFreeBall(dt){
       const isGk=p.role==="gk";
       // Стоячи воротар-користувач не ширший за бота; перевага — лише
       // вчасно натиснутий стрибок, а не пасивний радіус.
-      const radius=isGk?(p.diveT>0?(p.isUser?40:p.team===0?32:34):(p.isUser?19:p.team===0?20:21)):15; // свій воротар-бот вужчий
+      const radius=isGk?(p.diveT>0?(p.isUser?46:p.team===0?32:34):(p.isUser?22:p.team===0?20:21)):15; // свій воротар-бот вужчий
       const d=dist(p,B);
       if(isGk&&d<radius&&!inOwnBox(p,B.x,B.y)){
         awardFoul(B.shotBy.team,B.x,B.y,p.isUser?"Ти зіграв руками за межами штрафного.":"Воротар зіграв руками за межами штрафного.",
@@ -1737,7 +1916,7 @@ function stepFreeBall(dt){
           let reward=0;
           if(p.isUser){
             save.saves++;
-            if(M.saveRewards<6){reward=awardCoins(8+save.league*4,caught?"ловля":"сейв");M.saveRewards++;}
+            if(M.saveRewards<6){reward=awardCoins(8+leagueIndex()*4,caught?"ловля":"сейв");M.saveRewards++;}
           }
           sTackle();
           if(caught){
@@ -1759,7 +1938,7 @@ function stepFreeBall(dt){
         }
         B.shotBy=null;B.receiver=null;B.from=null;
         B.vx=p.dir*rnd(230,380);B.vy=rnd(-300,300);
-        if(Math.abs(B.y-GOAL_Y)>GOAL_HALF)B.vy=(B.y<GOAL_Y?-1:1)*Math.abs(B.vy);
+        if(Math.abs(B.y-GOAL_Y)>goalHalf())B.vy=(B.y<GOAL_Y?-1:1)*Math.abs(B.vy);
         return;
       }
     }
@@ -1768,7 +1947,7 @@ function stepFreeBall(dt){
   // голи й вихід за лінію воріт
   if(B.x>=GOAL_R||B.x<=GOAL_L){
     const attackingTeam=B.x>=GOAL_R?0:1;
-    if(Math.abs(B.y-GOAL_Y)<GOAL_HALF){
+    if(Math.abs(B.y-GOAL_Y)<goalHalf()){
       // Останній дотик гравця команди, що пропустила, — автогол:
       // нікому не записуємо гол і не даємо монет, хоч би хто стояв поруч.
       const ownGoal=!!(B.lastTouch&&B.lastTouch.team!==attackingTeam);
@@ -1831,11 +2010,11 @@ function stepFreeBall(dt){
         }
       }
       giveBall(taker);
-      if(teamMode()&&taker.team===0&&!taker.isUser)setActive(taker); // як у FIFA: керування — до того, хто з м’ячем
+      if(teamMode()&&taker.team===0&&!taker.isUser)setActive(taker); // з перемиканням гравців: керування — до того, хто з м’ячем
       if(backPass&&taker.role==="gk")
         toast(taker.isUser?"🧤 Пас назад: руками брати не можна — грай ногами, пас Q/C":"🧤 Воротар прийняв пас назад ногами");
       if(flight==="corner"&&wasPass&&from.team===taker.team&&!taker.isUser&&inAttackBox(taker.team,taker.x,taker.y)&&Math.random()<0.52){
-        executeShot(taker,0.68,GOAL_Y+(taker.y<GOAL_Y?1:-1)*(GOAL_HALF-18)+rnd(-18,18),botSkill(taker));
+        executeShot(taker,0.68,GOAL_Y+(taker.y<GOAL_Y?1:-1)*(goalHalf()-18)+rnd(-18,18),botSkill(taker));
         toast(taker.team===0?"⚽ Удар головою після кутового!":"⚽ Суперник б’є головою після кутового!");
       }
       updateTouchLabels();return;
@@ -1861,8 +2040,9 @@ function startShootout(){
 }
 function shootoutShooter(team,taken){
   const order={fwd:0,mid:1,def:2,gk:3};
-  const list=teamPlayers(team).filter(q=>q.role!=="gk")
+  let list=teamPlayers(team).filter(q=>q.role!=="gk")
     .sort((a,b)=>order[a.role]-order[b.role]||a.homeY-b.homeY);
+  if(!list.length)list=teamPlayers(team);
   return list[taken%list.length];
 }
 function setupShootoutKick(){
@@ -1877,7 +2057,7 @@ function setupShootoutKick(){
     else{q.x=W/2+70;q.y=150+(i1++)*42;q.face=-1;}
   }
   so.shooter=shootoutShooter(so.turn,so.taken[so.turn]);
-  so.keeper=teamPlayers(1-so.turn).find(q=>q.role==="gk");
+  so.keeper=teamPlayers(1-so.turn).find(q=>q.role==="gk")||teamPlayers(1-so.turn)[0];
   so.shooter.x=GOAL_R-128;so.shooter.y=GOAL_Y;so.shooter.face=1;
   so.keeper.x=GOAL_R-20;so.keeper.y=GOAL_Y;so.keeper.face=-1;
   so.keeperTargetY=GOAL_Y;
@@ -1902,7 +2082,7 @@ function launchShootoutShot(aimY,power){
   const so=M.shootout,B=M.ball,L=league();
   so.phase="flight";so.aimY=aimY;
   const dx=GOAL_R+14-B.x,dy=aimY-B.y,d=Math.hypot(dx,dy)||1;
-  const speed=760+power*460+(so.turn===0?up("shot")*8:40+save.league*12);
+  const speed=760+power*460+(so.turn===0?up("shot")*8:40+leagueIndex()*12);
   B.vx=dx/d*speed;B.vy=dy/d*speed;B.shotBy=so.shooter;B.lastTouch=so.shooter;
   sKick();
   if(so.turn===0){
@@ -1925,7 +2105,7 @@ function shootoutShootUp(){
   if(so.turn!==0||so.phase!=="aim"||M.charge<0)return;
   const power=Math.max(M.charge,0.3);M.charge=-1;
   const iv=inputVec();
-  let aimY=GOAL_Y+iv.y*(GOAL_HALF-6);
+  let aimY=GOAL_Y+iv.y*(goalHalf()-6);
   const spread=power>0.82?(power-0.82)*300:power*9;
   aimY+=rnd(-spread,spread);
   launchShootoutShot(aimY,power);
@@ -1950,7 +2130,7 @@ function shootoutResult(scored,kind){
   crowdCheer={team:scored?so.turn:1-so.turn,until:performance.now()+2200};
   let main,sub="Серія: "+so.score[0]+" : "+so.score[1];
   if(so.turn===0&&scored){
-    const reward=awardCoins(6+save.league*2,"пенальті в серії");
+    const reward=awardCoins(6+leagueIndex()*2,"пенальті в серії");
     main="⚽ ЗАБИВ!";sub+=" · +🪙"+reward;sGoal();spawnConfetti();
   }else if(so.turn===0){
     main=kind==="saved"?"🧤 Воротар відбив!":"😖 Повз ворота!";sBad();
@@ -1958,7 +2138,7 @@ function shootoutResult(scored,kind){
     main="😖 Суперник забив";sAwayGoal();
   }else if(kind==="saved"){
     save.saves++;
-    const reward=awardCoins(6+save.league*2,"сейв у серії пенальті");
+    const reward=awardCoins(6+leagueIndex()*2,"сейв у серії пенальті");
     main="🧤 ТИ ВІДБИВ!";sub+=" · +🪙"+reward;sGoal();
   }else{main="😅 Суперник пробив повз!";sGoal();}
   showBanner(main,sub,1400);
@@ -1995,7 +2175,7 @@ function updateShootout(dt){
       so.shooter.movePhase+=dt*9;
       if(so.t<=0){
         const skill=L.aiSkill,side=Math.random()<0.5?-1:1;
-        const aimY=GOAL_Y+side*(GOAL_HALF-rnd(3,14))+rnd(-1,1)*(1-skill)*30;
+        const aimY=GOAL_Y+side*(goalHalf()-rnd(3,14))+rnd(-1,1)*(1-skill)*30;
         launchShootoutShot(aimY,rnd(0.72,1.0));
       }
     }
@@ -2021,7 +2201,7 @@ function updateShootout(dt){
         shootoutResult(false,"saved");break;
       }
       if(B.x>=GOAL_R){
-        shootoutResult(Math.abs(B.y-GOAL_Y)<GOAL_HALF,"goal");break;
+        shootoutResult(Math.abs(B.y-GOAL_Y)<goalHalf(),"goal");break;
       }
       if(B.y<FIELD.y-16||B.y>FIELD.y+FIELD.h+16){
         shootoutResult(false,"missed");break;
@@ -2101,7 +2281,7 @@ function draw(){
       ctx.fillText(names[r.type]||"",clamp(r.x,90,W-90),clamp(r.y-34,FIELD.y+18,FIELD.y+FIELD.h-10));
     }
     if(M.charge>=0&&(B.owner===U||(M.restart&&M.restart.userTakes)||(M.shootout&&M.shootout.turn===0&&M.shootout.phase==="aim"))){
-      const iv=inputVec(),ty=GOAL_Y+iv.y*(GOAL_HALF-8);
+      const iv=inputVec(),ty=GOAL_Y+iv.y*(goalHalf()-8);
       ctx.strokeStyle=M.charge>0.82?"#ef4444":"#facc15";ctx.lineWidth=3;ctx.setLineDash([8,7]);
       ctx.beginPath();ctx.moveTo(B.x,B.y);ctx.lineTo(GOAL_R,ty);ctx.stroke();ctx.setLineDash([]);
       ctx.fillStyle="#111827";ctx.fillRect(U.x-42,U.y-56,84,11);
@@ -2141,7 +2321,7 @@ function draw(){
     ctx.fillStyle="#fff";ctx.font="bold 11px system-ui";ctx.textAlign="center";
     ctx.strokeStyle="rgba(0,0,0,.6)";ctx.lineWidth=3;
     const readyTxt=U.role==="gk"?(U.diveCd<=0?"🧤 стрибок готовий":"🧤 "+U.diveCd.toFixed(1)+" с"):
-      (U.feintCd<=0?"✨ фінт готовий":"✨ "+U.feintCd.toFixed(1)+" с");
+      (!feintUnlocked()?"✨ спочатку тренування дриблінгу":U.feintCd<=0?"✨ фінт готовий":"✨ "+U.feintCd.toFixed(1)+" с");
     ctx.strokeText(readyTxt,U.x,U.y-40);ctx.fillText(readyTxt,U.x,U.y-40);
     if(M.shootout)drawShootout();
     for(const c of M.confetti){ctx.globalAlpha=clamp(c.life,0,1);ctx.fillStyle=c.c;ctx.fillRect(c.x,c.y,7,4);}
@@ -2156,7 +2336,7 @@ function draw(){
 // Фон і трибуни кожної локації малюються один раз на окремих canvas і
 // кешуються. Щокадру гра лише копіює готові картинки, тож навіть аншлаг
 // на 36 000 глядачів не гальмує телефон.
-function venueIndex(){return clamp(save.league,0,VENUES.length-1);}
+function venueIndex(){return leagueIndex();}
 function crowdLevel(){return VENUES[venueIndex()].level;}
 function seededRandom(seed){
   let a=seed>>>0;
@@ -2171,34 +2351,29 @@ function makeLayer(){
   const c=document.createElement("canvas");c.width=W;c.height=H;return c;
 }
 function crowdRects(idx){
-  // Прямокутники, де стоять/сидять глядачі. Вони не перекривають поле,
-  // будівлі й табло, тому намальована кількість відповідає заявленій.
+  // Глядачі лише вздовж бічних ліній: верхня й нижня трибуни/лавки.
+  // За воротами й перед воротами нікого немає на жодній локації, щоб
+  // ворота й лінія удару були повністю вільні та добре видимі.
   if(idx===0)return[
-    {x:105,y:47,w:750,h:15,team:0,weight:4},
-    {x:150,y:478,w:660,h:15,team:1,weight:3}
+    {x:105,y:40,w:750,h:14,team:0,weight:4},
+    {x:150,y:486,w:660,h:14,team:1,weight:3}
   ];
   if(idx===1)return[
-    {x:70,y:45,w:820,h:19,weight:5},
-    {x:70,y:477,w:820,h:19,weight:5},
-    {x:8,y:105,w:38,h:330,weight:1},
-    {x:914,y:105,w:38,h:330,weight:1}
+    {x:70,y:38,w:820,h:15,weight:5},
+    {x:70,y:486,w:820,h:15,weight:5}
   ];
   if(idx===2)return[
-    {x:58,y:19,w:844,h:45,weight:6},
-    {x:58,y:476,w:844,h:45,weight:6},
-    {x:7,y:92,w:41,h:356,weight:1.4},
-    {x:912,y:92,w:41,h:356,weight:1.4}
+    {x:58,y:19,w:844,h:35,weight:6},
+    {x:58,y:486,w:844,h:35,weight:6}
   ];
-  // Стадіони: верхня й нижня трибуни поділені на сектори двох команд,
-  // за воротами теж свої фани. Центр верху лишаємо під табло.
+  // Стадіони: верхня й нижня трибуни поділені на сектори двох команд.
+  // Центр верху лишаємо під табло; торці за воротами порожні.
   return[
-    {x:52,y:4,w:326,h:62,team:0,weight:3},
-    {x:582,y:4,w:326,h:62,team:1,weight:3},
-    {x:385,y:34,w:190,h:32,team:0,weight:0.8},
-    {x:52,y:474,w:428,h:62,team:0,weight:3.6},
-    {x:480,y:474,w:428,h:62,team:1,weight:3.6},
-    {x:5,y:76,w:45,h:388,team:0,weight:2.2},
-    {x:910,y:76,w:45,h:388,team:1,weight:2.2}
+    {x:52,y:4,w:326,h:50,team:0,weight:3},
+    {x:582,y:4,w:326,h:50,team:1,weight:3},
+    {x:385,y:34,w:190,h:20,team:0,weight:0.8},
+    {x:52,y:486,w:428,h:50,team:0,weight:3.6},
+    {x:480,y:486,w:428,h:50,team:1,weight:3.6}
   ];
 }
 function makeCrowdPoints(idx){
@@ -2305,13 +2480,13 @@ function drawStandBase(g,idx){
   const dark=idx>=4;
   g.fillStyle=idx===2?"#36506b":idx===3?"#243447":idx===4?"#1c1b4b":"#3b2f4f";
   g.fillRect(0,0,W,FIELD.y);g.fillRect(0,FIELD.y+FIELD.h,W,H-FIELD.y-FIELD.h);
-  g.fillRect(0,FIELD.y,FIELD.x,FIELD.h);g.fillRect(GOAL_R,FIELD.y,W-GOAL_R,FIELD.h);
+  // Торці за воротами — глуха стіна/сітка без трибун і глядачів.
+  g.fillStyle="#17301f";g.fillRect(0,FIELD.y,FIELD.x,FIELD.h);g.fillRect(GOAL_R,FIELD.y,W-GOAL_R,FIELD.h);
   // Ряди сидінь.
   g.strokeStyle=dark?"rgba(255,255,255,.13)":"rgba(255,255,255,.18)";g.lineWidth=1;
   for(let y=8;y<FIELD.y;y+=8){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
   for(let y=FIELD.y+FIELD.h+8;y<H;y+=8){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
-  for(let x=7;x<FIELD.x;x+=8){g.beginPath();g.moveTo(x,FIELD.y);g.lineTo(x,FIELD.y+FIELD.h);g.stroke();}
-  for(let x=GOAL_R+7;x<W;x+=8){g.beginPath();g.moveTo(x,FIELD.y);g.lineTo(x,FIELD.y+FIELD.h);g.stroke();}
+  // Рядів сидінь за воротами немає.
   if(idx>=3){
     // Межа секторів: ліворуч/зверху свої, праворуч/знизу суперника.
     g.fillStyle="rgba(250,204,21,.85)";g.fillRect(W/2-2,FIELD.y+FIELD.h,4,H-FIELD.y-FIELD.h);
@@ -2371,7 +2546,7 @@ function drawVenueSurroundings(g,idx){
       x+=w+16;
     }
     drawFence(g,58);
-    drawTree(g,28,92,0.9);drawTree(g,932,92,0.9);drawTree(g,28,438,0.8);drawTree(g,932,438,0.8);
+    drawTree(g,28,40,0.7);drawTree(g,932,40,0.7);
     g.fillStyle="#5b8c4a";
     for(let i=0;i<26;i++){const bx=rand()*W;g.beginPath();g.arc(bx,528+rand()*8,10+rand()*12,0,7);g.fill();}
     g.fillStyle="rgba(255,255,255,.35)";g.fillRect(0,502,W,4);
@@ -2388,7 +2563,7 @@ function drawVenueSurroundings(g,idx){
     for(let i=0;i<9;i++)g.fillRect(330+i*35,17,22,17);
     g.fillStyle="#334155";g.font="900 13px system-ui";g.textAlign="center";
     g.fillText("ШКОЛА",W/2,15);
-    drawTree(g,70,34,0.85);drawTree(g,890,34,0.85);drawTree(g,28,112,0.8);drawTree(g,932,112,0.8);
+    drawTree(g,70,34,0.85);drawTree(g,890,34,0.85);
     // Лавки для учнів і батьків.
     g.fillStyle="#8a5a33";
     g.fillRect(62,58,836,6);g.fillRect(62,488,836,6);
@@ -2432,27 +2607,27 @@ function drawGoalOn(g,x,dir,idx){
   if(idx===0){
     // Дворові ворота: дві стійки й рюкзаки біля них, сітки немає.
     g.strokeStyle="#6b7280";g.lineWidth=5;
-    g.beginPath();g.moveTo(x,GOAL_Y-GOAL_HALF);g.lineTo(x,GOAL_Y+GOAL_HALF);g.stroke();
-    g.fillStyle="#dc2626";g.fillRect(x-8,GOAL_Y-GOAL_HALF-12,16,12);
-    g.fillStyle="#2563eb";g.fillRect(x-8,GOAL_Y+GOAL_HALF,16,12);
+    g.beginPath();g.moveTo(x,GOAL_Y-goalHalf());g.lineTo(x,GOAL_Y+goalHalf());g.stroke();
+    g.fillStyle="#dc2626";g.fillRect(x-8,GOAL_Y-goalHalf()-12,16,12);
+    g.fillStyle="#2563eb";g.fillRect(x-8,GOAL_Y+goalHalf(),16,12);
     return;
   }
   g.fillStyle=idx===1?"rgba(255,255,255,.16)":"rgba(255,255,255,.25)";
-  g.fillRect(dir>0?x:x-24,GOAL_Y-GOAL_HALF,24,GOAL_HALF*2);
+  g.fillRect(dir>0?x:x-24,GOAL_Y-goalHalf(),24,goalHalf()*2);
   if(idx>=2){
     g.strokeStyle="rgba(255,255,255,.4)";g.lineWidth=1;
     for(let i=1;i<4;i++){
       const nx=dir>0?x+i*6:x-i*6;
-      g.beginPath();g.moveTo(nx,GOAL_Y-GOAL_HALF);g.lineTo(nx,GOAL_Y+GOAL_HALF);g.stroke();
+      g.beginPath();g.moveTo(nx,GOAL_Y-goalHalf());g.lineTo(nx,GOAL_Y+goalHalf());g.stroke();
     }
-    for(let y=GOAL_Y-GOAL_HALF+12;y<GOAL_Y+GOAL_HALF;y+=12){
+    for(let y=GOAL_Y-goalHalf()+12;y<GOAL_Y+goalHalf();y+=12){
       g.beginPath();g.moveTo(dir>0?x:x-24,y);g.lineTo(dir>0?x+24:x,y);g.stroke();
     }
   }
   g.strokeStyle="#fff";g.lineWidth=4;
-  g.beginPath();g.moveTo(x,GOAL_Y-GOAL_HALF);g.lineTo(x,GOAL_Y+GOAL_HALF);g.stroke();
+  g.beginPath();g.moveTo(x,GOAL_Y-goalHalf());g.lineTo(x,GOAL_Y+goalHalf());g.stroke();
   g.fillStyle="#fff";
-  g.beginPath();g.arc(x,GOAL_Y-GOAL_HALF,5,0,7);g.arc(x,GOAL_Y+GOAL_HALF,5,0,7);g.fill();
+  g.beginPath();g.arc(x,GOAL_Y-goalHalf(),5,0,7);g.arc(x,GOAL_Y+goalHalf(),5,0,7);g.fill();
 }
 function drawVenueField(g,idx){
   const rand=seededRandom(987+idx*337);
@@ -2512,13 +2687,13 @@ function drawVenueField(g,idx){
 let venueArtCache=null;
 function getVenueArt(){
   const idx=venueIndex();
-  if(venueArtCache&&venueArtCache.idx===idx)return venueArtCache;
+  if(venueArtCache&&venueArtCache.idx===idx&&venueArtCache.size===teamSize())return venueArtCache;
   const points=makeCrowdPoints(idx);
   const bg=makeLayer(),g=bg.getContext("2d");
   drawVenueSurroundings(g,idx);
   drawVenueField(g,idx);
   venueArtCache={
-    idx,bg,points,
+    idx,size:teamSize(),bg,points,
     homeCount:points.filter(p=>p.team===0).length,
     awayCount:points.filter(p=>p.team===1).length,
     normal:[renderCrowdLayer(points,0,idx,false),renderCrowdLayer(points,1,idx,false)],
@@ -2577,18 +2752,18 @@ function drawPlayer(p,L){
 // ---------- кнопки ----------
 $("playBtn").onclick=()=>{audio();save.started=true;persist();newMatch();};
 $("newBtn").onclick=()=>{
-  if(confirm("Почати нову кар’єру? Ліги, монети й прокачка скинуться.")){
-    const muted=save.muted,position=save.position,md=save.mode;
-    save=defaultSave();save.muted=muted;save.position=position;save.mode=md;M=null;mode="menu";
-    persist("нова кар’єра");renderModes();renderPositions();refreshMenu();
+  if(confirm("Почати нову кар’єру? Ліги, монети й тренування скинуться.")){
+    const muted=save.muted,position=save.position,md=save.mode,ts=save.teamSize;
+    save=defaultSave();save.muted=muted;save.position=position;save.mode=md;save.teamSize=ts;M=null;mode="menu";venueArtCache=null;
+    persist("нова кар’єра");renderLeagues();renderModes();renderSizes();renderPositions();refreshMenu();
   }
 };
 $("nextBtn").onclick=()=>{audio();newMatch();};
-$("endMenuBtn").onclick=()=>{mode="menu";M=null;hideOverlays();$("menuOv").classList.remove("hidden");renderModes();renderPositions();refreshMenu();};
+$("endMenuBtn").onclick=()=>{mode="menu";M=null;hideOverlays();$("menuOv").classList.remove("hidden");renderLeagues();renderModes();renderSizes();renderPositions();refreshMenu();};
 $("resumeBtn").onclick=togglePause;
 function quitMatch(){
   // Кнопка обіцяє «цей матч не зарахується» — тож повертаємо монети,
-  // статистику й прокачку саме такими, як на старті матчу. Завершений
+  // статистику й тренування саме такими, як на старті матчу. Завершений
   // матч (finished) уже зараховано й не відкочується.
   if(M&&!M.finished&&M.snapshot){
     const s=M.snapshot;
@@ -2598,7 +2773,7 @@ function quitMatch(){
     persist("матч не зараховано: монети й статистика як на старті");
   }
   mode="menu";M=null;hideOverlays();$("menuOv").classList.remove("hidden");
-  renderModes();renderPositions();refreshMenu();
+  renderLeagues();renderModes();renderSizes();renderPositions();refreshMenu();
   toast("🏠 Матч не зараховано — монети й статистика повернуті як на старті");
 }
 $("quitBtn").onclick=quitMatch;
@@ -2606,6 +2781,7 @@ $("pauseBtn").onclick=()=>{audio();togglePause();};
 $("soundBtn").onclick=()=>{save.muted=!save.muted;persist();updateHud();if(!save.muted)sCoin();};
 document.addEventListener("pointerdown",()=>audio(),{once:true});
 
+renderLeagues();
 renderModes();
 renderPositions();
 refreshMenu();
