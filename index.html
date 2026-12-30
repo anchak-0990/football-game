@@ -181,6 +181,17 @@ function upgradeCost(u,lv){return Math.round(u.baseCost*Math.pow(1.26,lv)/5)*5;}
 
 const W=960,H=540, FIELD={x:55,y:70,w:850,h:400};
 const GOAL_Y=H/2, GOAL_HALF=68, GOAL_R=FIELD.x+FIELD.w, GOAL_L=FIELD.x;
+// Локації кар’єри: кількість глядачів нижче — це саме стільки фігур/точок
+// малюється на трибунах, а рівень шуму росте разом із розміром арени.
+const VENUES=[
+ {place:"Двір між будинками",crowd:7,level:0.03,ambient:0.0015},
+ {place:"Шкільне поле",crowd:240,level:0.18,ambient:0.007},
+ {place:"Стадіон юнацької академії",crowd:1800,level:0.38,ambient:0.015},
+ {place:"Професійний стадіон",crowd:9000,level:0.65,ambient:0.028},
+ {place:"Вечірній стадіон Ліги чемпіонів",crowd:22000,level:0.85,ambient:0.042},
+ {place:"Головний стадіон Чемпіонату світу",crowd:36000,level:1,ambient:0.055}
+];
+let crowdCheer={team:-1,until:0};
 const SAVE_KEY="anchak-footballist-v1";
 const canvas=document.getElementById("game"), ctx=canvas.getContext("2d");
 const $=id=>document.getElementById(id);
@@ -240,8 +251,32 @@ function noise(dur,vol,freq){
 const sWhistle=()=>{tone(2200,0.16,"square",0.05);setTimeout(()=>tone(2200,0.22,"square",0.05),190);};
 const sKick=()=>{tone(120,0.13,"sine",0.3,45);noise(0.07,0.12,500);};
 const sPass=()=>{tone(180,0.09,"sine",0.16,80);};
-const sGoal=()=>{noise(1.4,0.32,1100);tone(523,0.25,"triangle",0.16);setTimeout(()=>tone(659,0.25,"triangle",0.16),150);setTimeout(()=>tone(784,0.45,"triangle",0.18),300);};
+const sGoal=()=>{const lv=crowdLevel();noise(0.25+1.35*lv,0.015+0.30*lv,1100);tone(523,0.25,"triangle",0.16);setTimeout(()=>tone(659,0.25,"triangle",0.16),150);setTimeout(()=>tone(784,0.45,"triangle",0.18),300);};
+const sAwayGoal=()=>{const lv=crowdLevel();noise(0.2+1.15*lv,0.01+0.24*lv,950);tone(220,0.35,"sawtooth",0.08,140);};
 const sBad=()=>{tone(220,0.35,"sawtooth",0.08,140);};
+// Тихий фоновий гул трибун: у дворі його майже немає, на великому стадіоні
+// він помітний увесь матч. Один зациклений шум, гучність — за локацією.
+let crowdNodes=null,crowdAudioState="";
+function updateCrowdAudio(){
+  if(!AC)return;
+  const V=VENUES[venueIndex()];
+  const gain=save.muted?0:(mode==="play"||mode==="banner")?V.ambient:mode==="menu"?V.ambient*0.35:0;
+  const state=venueIndex()+"|"+mode+"|"+save.muted;
+  if(state===crowdAudioState)return;
+  crowdAudioState=state;
+  if(!crowdNodes){
+    const n=AC.sampleRate*2,buf=AC.createBuffer(1,n,AC.sampleRate),d=buf.getChannelData(0);
+    let last=0;
+    for(let i=0;i<n;i++){const white=Math.random()*2-1;last=(last+0.04*white)/1.04;d[i]=last*3.2;}
+    const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+    const band=AC.createBiquadFilter();band.type="bandpass";band.frequency.value=650;band.Q.value=0.55;
+    const low=AC.createBiquadFilter();low.type="lowpass";low.frequency.value=1900;
+    const g=AC.createGain();g.gain.value=0;
+    src.connect(band).connect(low).connect(g).connect(AC.destination);src.start();
+    crowdNodes={gain:g};
+  }
+  crowdNodes.gain.gain.setTargetAtTime(gain,AC.currentTime,0.45);
+}
 const sCoin=()=>{tone(990,0.1,"square",0.07);setTimeout(()=>tone(1320,0.16,"square",0.07),90);};
 const sTackle=()=>{noise(0.12,0.18,350);};
 
@@ -329,6 +364,7 @@ function awardCoins(amount,reason){
 }
 function goalScored(scorer){
   const L=league(), byUserTeam=scorer.team===0;
+  crowdCheer={team:scorer.team,until:performance.now()+2600};
   let reward=0,note="";
   if(byUserTeam){
     M.score++;
@@ -338,7 +374,7 @@ function goalScored(scorer){
     sGoal();M.shake=8;spawnConfetti();
     showBanner("⚽ ГООООЛ!",note+" · рахунок "+M.score+" : "+M.oppScore,1800);
   }else{
-    M.oppScore++;sBad();
+    M.oppScore++;sAwayGoal();
     showBanner("😖 Гол суперника","Рахунок "+M.score+" : "+M.oppScore+" — розігруємо з центру",1600);
   }
   M.ball.owner=null;M.ball.receiver=null;M.charge=-1;
@@ -444,10 +480,11 @@ function careerHtml(el){
 }
 function refreshMenu(){
   careerHtml($("careerSteps"));careerHtml($("careerStepsEnd"));
-  const L=league();
+  const L=league(),V=VENUES[venueIndex()];
+  const venueLine="<br>🏟️ "+V.place+" · глядачів: <b>"+V.crowd.toLocaleString("uk-UA")+"</b>";
   $("menuInfo").innerHTML=save.champion
-    ?"🏆 Ти — чемпіон світу! Голи: <b>"+save.goals+"</b>, гольові паси: <b>"+save.assists+"</b>, сейви: <b>"+save.saves+"</b>, перемог: <b>"+save.wins+"</b>."
-    :"Наступний матч: <b>"+L.name+"</b> проти <b>"+L.opp+"</b>. Твій гол = 🪙"+L.goalCoins+", гольовий пас = 🪙"+Math.round(L.goalCoins*0.6)+", перемога = 🪙"+L.winCoins+"."+
+    ?"🏆 Ти — чемпіон світу! Голи: <b>"+save.goals+"</b>, гольові паси: <b>"+save.assists+"</b>, сейви: <b>"+save.saves+"</b>, перемог: <b>"+save.wins+"</b>."+venueLine
+    :"Наступний матч: <b>"+L.name+"</b> проти <b>"+L.opp+"</b>. Твій гол = 🪙"+L.goalCoins+", гольовий пас = 🪙"+Math.round(L.goalCoins*0.6)+", перемога = 🪙"+L.winCoins+"."+venueLine+
      (save.started?"<br>Голи: <b>"+save.goals+"</b> · паси на гол: <b>"+save.assists+"</b> · сейви: <b>"+save.saves+"</b> · відбори: <b>"+save.tackles+"</b> · монет: <b>🪙"+save.coins+"</b>":"");
   $("playBtn").textContent=save.started?("▶ ПРОДОВЖИТИ: "+L.name):"▶ ГРАТИ: "+L.name;
   $("newBtn").classList.toggle("hidden",!save.started);
@@ -867,6 +904,7 @@ function frame(ts){
   requestAnimationFrame(frame);
   const dt=Math.min(0.033,(ts-lastTs)/1000||0.016);lastTs=ts;
   if(mode==="play"||mode==="banner")update(dt);
+  updateCrowdAudio();
   draw();
 }
 function update(dt){
@@ -1093,20 +1131,7 @@ function draw(){
   const L=league();
   ctx.save();
   if(M&&M.shake>0)ctx.translate(rnd(-M.shake,M.shake),rnd(-M.shake,M.shake));
-  ctx.fillStyle=L.crowd;ctx.fillRect(0,0,W,H);
-  for(let i=0;i<260;i++){
-    const x=(i*73)%W,y=i%2?H-18-((i*37)%44):8+((i*41)%44);
-    ctx.fillStyle=["#f8fafc","#facc15","#38bdf8","#f472b6","#4ade80"][i%5];
-    ctx.beginPath();ctx.arc(x,y,3.2,0,7);ctx.fill();
-  }
-  for(let i=0;i<10;i++){ctx.fillStyle=i%2?"#1e8a42":"#22a04b";ctx.fillRect(FIELD.x+i*FIELD.w/10,FIELD.y,FIELD.w/10,FIELD.h);}
-  ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=3;
-  ctx.strokeRect(FIELD.x,FIELD.y,FIELD.w,FIELD.h);
-  ctx.beginPath();ctx.moveTo(W/2,FIELD.y);ctx.lineTo(W/2,FIELD.y+FIELD.h);ctx.stroke();
-  ctx.beginPath();ctx.arc(W/2,GOAL_Y,62,0,7);ctx.stroke();
-  ctx.strokeRect(GOAL_R-130,GOAL_Y-105,130,210);
-  ctx.strokeRect(GOAL_L,GOAL_Y-105,130,210);
-  drawGoal(GOAL_R,1);drawGoal(GOAL_L,-1);
+  drawVenue();
 
   if(M){
     const B=M.ball,U=M.user;
@@ -1166,13 +1191,393 @@ function draw(){
   }
   ctx.restore();
 }
-function drawGoal(x,dir){
-  ctx.fillStyle="rgba(255,255,255,.28)";
-  ctx.fillRect(dir>0?x:x-24,GOAL_Y-GOAL_HALF,24,GOAL_HALF*2);
-  ctx.strokeStyle="#fff";ctx.lineWidth=4;
-  ctx.beginPath();ctx.moveTo(x,GOAL_Y-GOAL_HALF);ctx.lineTo(x,GOAL_Y+GOAL_HALF);ctx.stroke();
-  ctx.fillStyle="#fff";
-  ctx.beginPath();ctx.arc(x,GOAL_Y-GOAL_HALF,5,0,7);ctx.arc(x,GOAL_Y+GOAL_HALF,5,0,7);ctx.fill();
+// ---------- локації: двір → школа → академія → стадіони ----------
+// Фон і трибуни кожної локації малюються один раз на окремих canvas і
+// кешуються. Щокадру гра лише копіює готові картинки, тож навіть аншлаг
+// на 36 000 глядачів не гальмує телефон.
+function venueIndex(){return clamp(save.league,0,VENUES.length-1);}
+function crowdLevel(){return VENUES[venueIndex()].level;}
+function seededRandom(seed){
+  let a=seed>>>0;
+  return function(){
+    a|=0;a=a+0x6D2B79F5|0;
+    let t=Math.imul(a^a>>>15,1|a);
+    t=t+Math.imul(t^t>>>7,61|t)^t;
+    return ((t^t>>>14)>>>0)/4294967296;
+  };
+}
+function makeLayer(){
+  const c=document.createElement("canvas");c.width=W;c.height=H;return c;
+}
+function crowdRects(idx){
+  // Прямокутники, де стоять/сидять глядачі. Вони не перекривають поле,
+  // будівлі й табло, тому намальована кількість відповідає заявленій.
+  if(idx===0)return[
+    {x:105,y:47,w:750,h:15,team:0,weight:4},
+    {x:150,y:478,w:660,h:15,team:1,weight:3}
+  ];
+  if(idx===1)return[
+    {x:70,y:45,w:820,h:19,weight:5},
+    {x:70,y:477,w:820,h:19,weight:5},
+    {x:8,y:105,w:38,h:330,weight:1},
+    {x:914,y:105,w:38,h:330,weight:1}
+  ];
+  if(idx===2)return[
+    {x:58,y:19,w:844,h:45,weight:6},
+    {x:58,y:476,w:844,h:45,weight:6},
+    {x:7,y:92,w:41,h:356,weight:1.4},
+    {x:912,y:92,w:41,h:356,weight:1.4}
+  ];
+  // Стадіони: верхня й нижня трибуни поділені на сектори двох команд,
+  // за воротами теж свої фани. Центр верху лишаємо під табло.
+  return[
+    {x:52,y:4,w:326,h:62,team:0,weight:3},
+    {x:582,y:4,w:326,h:62,team:1,weight:3},
+    {x:385,y:34,w:190,h:32,team:0,weight:0.8},
+    {x:52,y:474,w:428,h:62,team:0,weight:3.6},
+    {x:480,y:474,w:428,h:62,team:1,weight:3.6},
+    {x:5,y:76,w:45,h:388,team:0,weight:2.2},
+    {x:910,y:76,w:45,h:388,team:1,weight:2.2}
+  ];
+}
+function makeCrowdPoints(idx){
+  const rand=seededRandom(1234+idx*7919);
+  const rects=crowdRects(idx);
+  const totalWeight=rects.reduce((s,r)=>s+r.weight,0);
+  const homeColors=["#2563eb","#facc15","#38bdf8","#f8fafc","#1d4ed8","#93c5fd"];
+  const awayColors=[LEAGUES[idx].kit,"#f8fafc","#111827",LEAGUES[idx].kit,"#e5e7eb"];
+  const yardColors=["#dc2626","#2563eb","#16a34a","#f59e0b","#7c3aed","#0f766e","#db2777"];
+  const skins=["#fcd7b0","#e8b98a","#c68863","#8d5a3b"];
+  const points=[];
+  for(let i=0;i<VENUES[idx].crowd;i++){
+    let pick=rand()*totalWeight,rect=rects[rects.length-1];
+    for(const r of rects){pick-=r.weight;if(pick<=0){rect=r;break;}}
+    let team=rect.team;
+    if(team===undefined)team=rand()<(idx===1?0.78:0.7)?0:1;
+    const palette=idx===0?yardColors:(team===0?homeColors:awayColors);
+    points.push({
+      x:rect.x+rand()*rect.w,
+      y:rect.y+rand()*rect.h,
+      team,
+      color:palette[Math.floor(rand()*palette.length)],
+      skin:skins[Math.floor(rand()*skins.length)],
+      phase:rand(),
+      flag:rand()<(idx>=5?0.13:idx===4?0.09:idx===3?0.045:0.015)
+    });
+  }
+  return points;
+}
+function drawCrowdPerson(g,p,idx,cheer){
+  const bounce=cheer?(p.phase<0.5?-3.5:0):0;
+  const y=p.y+bounce;
+  if(idx<=1){
+    // У дворі й школі людей видно як фігурки, а не точки.
+    const s=idx===0?1:0.62;
+    g.strokeStyle="#1f2937";g.lineWidth=2.2*s;g.lineCap="round";
+    g.beginPath();
+    g.moveTo(p.x,y+7*s);g.lineTo(p.x-3.5*s,y+14*s);
+    g.moveTo(p.x,y+7*s);g.lineTo(p.x+3.5*s,y+14*s);
+    if(cheer){
+      g.moveTo(p.x,y+1*s);g.lineTo(p.x-6*s,y-7*s);
+      g.moveTo(p.x,y+1*s);g.lineTo(p.x+6*s,y-7*s);
+    }else{
+      g.moveTo(p.x,y+1*s);g.lineTo(p.x-5*s,y+7*s);
+      g.moveTo(p.x,y+1*s);g.lineTo(p.x+5*s,y+7*s);
+    }
+    g.stroke();g.lineCap="butt";
+    g.fillStyle=p.color;g.fillRect(p.x-4*s,y-2*s,8*s,10*s);
+    g.fillStyle=p.skin;g.beginPath();g.arc(p.x,y-6*s,4.2*s,0,7);g.fill();
+    return;
+  }
+  if(idx===2){
+    g.fillStyle=p.color;g.fillRect(p.x-1.7,y,3.4,4.6);
+    g.fillStyle=p.skin;g.beginPath();g.arc(p.x,y-1.8,1.8,0,7);g.fill();
+    if(cheer&&p.phase<0.55){
+      g.strokeStyle=p.color;g.lineWidth=1.4;
+      g.beginPath();g.moveTo(p.x-1.5,y+1);g.lineTo(p.x-4,y-4);
+      g.moveTo(p.x+1.5,y+1);g.lineTo(p.x+4,y-4);g.stroke();
+    }
+  }else{
+    // Великі трибуни: один глядач — маленька кольорова фігурка-точка.
+    g.fillStyle=p.color;g.fillRect(p.x-1.15,y,2.3,3.1);
+    g.fillStyle=p.skin;g.fillRect(p.x-0.8,y-1.7,1.6,1.6);
+  }
+  if(p.flag&&(idx>=3)){
+    // Прапор/шарф над головою, кольору своєї команди.
+    g.strokeStyle="rgba(255,255,255,.75)";g.lineWidth=1;
+    g.beginPath();g.moveTo(p.x+1.5,y);g.lineTo(p.x+1.5,y-7);g.stroke();
+    g.fillStyle=p.team===0?"#facc15":LEAGUES[idx].kit;
+    g.fillRect(p.x+1.5,y-7,6,3.6);
+  }else if(cheer&&idx>=3&&p.phase<0.4){
+    g.fillStyle=p.team===0?"#facc15":"#f8fafc";
+    g.fillRect(p.x-3.4,y-3.4,6.8,1.5); // піднятий шарф
+  }
+}
+function renderCrowdLayer(points,team,idx,cheer){
+  const layer=makeLayer(),g=layer.getContext("2d");
+  for(const p of points)if(p.team===team)drawCrowdPerson(g,p,idx,cheer);
+  return layer;
+}
+function drawTree(g,x,y,s){
+  g.fillStyle="#6b4423";g.fillRect(x-3*s,y,6*s,24*s);
+  g.fillStyle="#2f7d32";
+  g.beginPath();g.arc(x,y-8*s,19*s,0,7);g.arc(x-14*s,y+3*s,13*s,0,7);g.arc(x+14*s,y+3*s,13*s,0,7);g.fill();
+  g.fillStyle="#43a047";g.beginPath();g.arc(x-6*s,y-13*s,10*s,0,7);g.fill();
+}
+function drawHouse(g,x,y,w,h,color,rand){
+  g.fillStyle=color;g.fillRect(x,y,w,h);
+  g.fillStyle="#7c4a2d";
+  g.beginPath();g.moveTo(x-4,y);g.lineTo(x+w/2,y-17);g.lineTo(x+w+4,y);g.closePath();g.fill();
+  g.fillStyle="#dbeafe";
+  const cols=Math.max(2,Math.floor(w/34));
+  for(let i=0;i<cols;i++)for(let j=0;j<2;j++){
+    if(rand()<0.82)g.fillRect(x+9+i*(w-18)/cols,y+8+j*16,13,10);
+  }
+}
+function drawFence(g,y){
+  g.strokeStyle="rgba(90,70,50,.9)";g.lineWidth=3;
+  g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();
+  g.lineWidth=2;
+  for(let x=8;x<W;x+=24){g.beginPath();g.moveTo(x,y-8);g.lineTo(x,y+8);g.stroke();}
+}
+function drawStandBase(g,idx){
+  const dark=idx>=4;
+  g.fillStyle=idx===2?"#36506b":idx===3?"#243447":idx===4?"#1c1b4b":"#3b2f4f";
+  g.fillRect(0,0,W,FIELD.y);g.fillRect(0,FIELD.y+FIELD.h,W,H-FIELD.y-FIELD.h);
+  g.fillRect(0,FIELD.y,FIELD.x,FIELD.h);g.fillRect(GOAL_R,FIELD.y,W-GOAL_R,FIELD.h);
+  // Ряди сидінь.
+  g.strokeStyle=dark?"rgba(255,255,255,.13)":"rgba(255,255,255,.18)";g.lineWidth=1;
+  for(let y=8;y<FIELD.y;y+=8){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+  for(let y=FIELD.y+FIELD.h+8;y<H;y+=8){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+  for(let x=7;x<FIELD.x;x+=8){g.beginPath();g.moveTo(x,FIELD.y);g.lineTo(x,FIELD.y+FIELD.h);g.stroke();}
+  for(let x=GOAL_R+7;x<W;x+=8){g.beginPath();g.moveTo(x,FIELD.y);g.lineTo(x,FIELD.y+FIELD.h);g.stroke();}
+  if(idx>=3){
+    // Межа секторів: ліворуч/зверху свої, праворуч/знизу суперника.
+    g.fillStyle="rgba(250,204,21,.85)";g.fillRect(W/2-2,FIELD.y+FIELD.h,4,H-FIELD.y-FIELD.h);
+    g.fillStyle="rgba(255,255,255,.5)";
+    g.fillRect(378,0,3,34);g.fillRect(579,0,3,34);
+  }
+}
+function drawFloodlight(g,x,y,glow){
+  if(glow){
+    const grad=g.createRadialGradient(x,y,4,x,y,150);
+    grad.addColorStop(0,"rgba(255,255,220,.5)");grad.addColorStop(1,"rgba(255,255,220,0)");
+    g.fillStyle=grad;g.beginPath();g.arc(x,y,150,0,7);g.fill();
+  }
+  g.strokeStyle="#cbd5e1";g.lineWidth=3;
+  g.beginPath();g.moveTo(x,y+28);g.lineTo(x,y);g.stroke();
+  g.fillStyle="#111827";g.fillRect(x-17,y-12,34,15);
+  g.fillStyle="#fef9c3";
+  for(let i=0;i<4;i++)for(let j=0;j<2;j++)g.fillRect(x-14+i*8,y-9+j*7,5,4);
+}
+function drawScoreboard(g,idx){
+  const titles=["","","АКАДЕМІЯ","ПРОФЕСІЙНА ЛІГА","ЛІГА ЧЕМПІОНІВ","ЧЕМПІОНАТ СВІТУ"];
+  if(idx<2)return;
+  const w=idx===2?300:190,x=W/2-w/2,y=idx===2?1:2,h=idx===2?16:30;
+  g.fillStyle=idx===5?"#713f12":idx===4?"#111827":"#0f2f4a";
+  g.fillRect(x,y,w,h);
+  g.strokeStyle=idx===5?"#facc15":"#38bdf8";g.lineWidth=2;g.strokeRect(x,y,w,h);
+  g.fillStyle=idx===5?"#fde68a":"#e0f2fe";
+  g.font="900 "+(idx===2?11:13)+"px system-ui";g.textAlign="center";g.textBaseline="middle";
+  g.fillText(titles[idx],W/2,y+h/2+0.5);
+  g.textBaseline="alphabetic";
+}
+function drawAdBoards(g,idx){
+  if(idx<2)return;
+  const words=idx===2?["АКАДЕМІЯ","ТРЕНУЙСЯ","ЗІРКА"]:idx===3?["ANCHAK","ФУТБОЛ","ГРИМ"]:idx===4?["ЛІГА ЧЕМПІОНІВ","ANCHAK","ЗОРІ"]:["ЧЕМПІОНАТ СВІТУ","ANCHAK","ФІНАЛ"];
+  const colors=idx===5?["#b45309","#1d4ed8","#b91c1c"]:idx===4?["#312e81","#0f766e","#7c2d12"]:["#14532d","#1e40af","#7f1d1d"];
+  for(let side=0;side<2;side++){
+    const y=side===0?FIELD.y-8:FIELD.y+FIELD.h+1;
+    for(let i=0;i<6;i++){
+      g.fillStyle=colors[i%3];g.fillRect(FIELD.x+i*FIELD.w/6,y,FIELD.w/6-2,7);
+      g.fillStyle="rgba(255,255,255,.92)";g.font="900 6px system-ui";g.textAlign="center";
+      g.fillText(words[i%3],FIELD.x+(i+0.5)*FIELD.w/6,y+5.5);
+    }
+  }
+}
+function drawVenueSurroundings(g,idx){
+  const rand=seededRandom(555+idx*131);
+  if(idx===0){
+    // Двір: небо й будинки зверху, паркан, дерева, тротуар і кущі знизу.
+    g.fillStyle="#a9cfe8";g.fillRect(0,0,W,FIELD.y);
+    g.fillStyle="#8d8577";g.fillRect(0,FIELD.y+FIELD.h,W,H-FIELD.y-FIELD.h);
+    g.fillStyle="#7d7669";g.fillRect(0,FIELD.y,FIELD.x,FIELD.h);g.fillRect(GOAL_R,FIELD.y,W-GOAL_R,FIELD.h);
+    const houseColors=["#e7c9a9","#d9b8c4","#b7c9d9","#e5d3a1","#c4d6b8"];
+    let x=18;
+    for(let i=0;x<W-90;i++){
+      const w=118+rand()*70;
+      drawHouse(g,x,18,w,34,houseColors[i%houseColors.length],rand);
+      x+=w+16;
+    }
+    drawFence(g,58);
+    drawTree(g,28,92,0.9);drawTree(g,932,92,0.9);drawTree(g,28,438,0.8);drawTree(g,932,438,0.8);
+    g.fillStyle="#5b8c4a";
+    for(let i=0;i<26;i++){const bx=rand()*W;g.beginPath();g.arc(bx,528+rand()*8,10+rand()*12,0,7);g.fill();}
+    g.fillStyle="rgba(255,255,255,.35)";g.fillRect(0,502,W,4);
+    return;
+  }
+  if(idx===1){
+    g.fillStyle="#a8d8f0";g.fillRect(0,0,W,FIELD.y);
+    g.fillStyle="#6fae5d";g.fillRect(0,FIELD.y+FIELD.h,W,H-FIELD.y-FIELD.h);
+    g.fillRect(0,FIELD.y,FIELD.x,FIELD.h);g.fillRect(GOAL_R,FIELD.y,W-GOAL_R,FIELD.h);
+    // Будівля школи.
+    g.fillStyle="#e8dcc3";g.fillRect(315,8,330,36);
+    g.fillStyle="#9a5b3c";g.fillRect(305,2,350,9);
+    g.fillStyle="#7dd3fc";
+    for(let i=0;i<9;i++)g.fillRect(330+i*35,17,22,17);
+    g.fillStyle="#334155";g.font="900 13px system-ui";g.textAlign="center";
+    g.fillText("ШКОЛА",W/2,15);
+    drawTree(g,70,34,0.85);drawTree(g,890,34,0.85);drawTree(g,28,112,0.8);drawTree(g,932,112,0.8);
+    // Лавки для учнів і батьків.
+    g.fillStyle="#8a5a33";
+    g.fillRect(62,58,836,6);g.fillRect(62,488,836,6);
+    g.fillStyle="#6b4423";
+    for(let x=80;x<900;x+=82){g.fillRect(x,64,7,6);g.fillRect(x,494,7,6);}
+    return;
+  }
+  drawStandBase(g,idx);
+  if(idx===4){
+    // Вечір: зірки над стадіоном.
+    g.fillStyle="rgba(255,255,255,.8)";
+    for(let i=0;i<70;i++)g.fillRect(rand()*W,rand()*28,1.6,1.6);
+  }
+  if(idx===5){
+    // Урочисте конфеті й гірлянди прапорців над трибунами (під глядачами).
+    const cols=["#facc15","#38bdf8","#f472b6","#4ade80","#fff"];
+    for(let i=0;i<260;i++){
+      g.fillStyle=cols[i%5];g.globalAlpha=0.55;
+      g.fillRect(rand()*W,rand()<0.5?rand()*62:FIELD.y+FIELD.h+rand()*62,4,2.4);
+    }
+    g.globalAlpha=1;
+    for(let side=0;side<2;side++){
+      const y=side===0?2:H-12;
+      for(let i=0;i<24;i++){
+        g.fillStyle=cols[i%5];
+        g.beginPath();g.moveTo(i*40,y);g.lineTo(i*40+20,y);g.lineTo(i*40+10,y+10);g.closePath();g.fill();
+      }
+    }
+  }
+  drawScoreboard(g,idx);
+  if(idx>=3){
+    drawFloodlight(g,28,34,idx>=4);drawFloodlight(g,932,34,idx>=4);
+    drawFloodlight(g,28,478,idx>=4);drawFloodlight(g,932,478,idx>=4);
+  }
+  if(idx===2){
+    g.fillStyle="#facc15";g.font="900 12px system-ui";g.textAlign="center";
+    g.fillText("⭐",70,15);g.fillText("⭐",890,15);
+  }
+}
+function drawGoalOn(g,x,dir,idx){
+  if(idx===0){
+    // Дворові ворота: дві стійки й рюкзаки біля них, сітки немає.
+    g.strokeStyle="#6b7280";g.lineWidth=5;
+    g.beginPath();g.moveTo(x,GOAL_Y-GOAL_HALF);g.lineTo(x,GOAL_Y+GOAL_HALF);g.stroke();
+    g.fillStyle="#dc2626";g.fillRect(x-8,GOAL_Y-GOAL_HALF-12,16,12);
+    g.fillStyle="#2563eb";g.fillRect(x-8,GOAL_Y+GOAL_HALF,16,12);
+    return;
+  }
+  g.fillStyle=idx===1?"rgba(255,255,255,.16)":"rgba(255,255,255,.25)";
+  g.fillRect(dir>0?x:x-24,GOAL_Y-GOAL_HALF,24,GOAL_HALF*2);
+  if(idx>=2){
+    g.strokeStyle="rgba(255,255,255,.4)";g.lineWidth=1;
+    for(let i=1;i<4;i++){
+      const nx=dir>0?x+i*6:x-i*6;
+      g.beginPath();g.moveTo(nx,GOAL_Y-GOAL_HALF);g.lineTo(nx,GOAL_Y+GOAL_HALF);g.stroke();
+    }
+    for(let y=GOAL_Y-GOAL_HALF+12;y<GOAL_Y+GOAL_HALF;y+=12){
+      g.beginPath();g.moveTo(dir>0?x:x-24,y);g.lineTo(dir>0?x+24:x,y);g.stroke();
+    }
+  }
+  g.strokeStyle="#fff";g.lineWidth=4;
+  g.beginPath();g.moveTo(x,GOAL_Y-GOAL_HALF);g.lineTo(x,GOAL_Y+GOAL_HALF);g.stroke();
+  g.fillStyle="#fff";
+  g.beginPath();g.arc(x,GOAL_Y-GOAL_HALF,5,0,7);g.arc(x,GOAL_Y+GOAL_HALF,5,0,7);g.fill();
+}
+function drawVenueField(g,idx){
+  const rand=seededRandom(987+idx*337);
+  if(idx===0){
+    // Асфальт/земля двору з плямами й тріщинами замість газону.
+    g.fillStyle="#867e70";g.fillRect(FIELD.x,FIELD.y,FIELD.w,FIELD.h);
+    for(let i=0;i<55;i++){
+      g.fillStyle=i%3?"rgba(104,96,84,.18)":"rgba(158,146,124,.17)";
+      g.beginPath();g.ellipse(FIELD.x+rand()*FIELD.w,FIELD.y+rand()*FIELD.h,14+rand()*38,6+rand()*16,rand()*3,0,7);g.fill();
+    }
+    g.strokeStyle="rgba(55,50,44,.45)";g.lineWidth=1.4;
+    for(let i=0;i<22;i++){
+      let x=FIELD.x+rand()*FIELD.w,y=FIELD.y+rand()*FIELD.h;
+      g.beginPath();g.moveTo(x,y);
+      for(let j=0;j<4;j++){x+=(rand()-0.5)*70;y+=(rand()-0.5)*46;g.lineTo(x,y);}
+      g.stroke();
+    }
+  }else if(idx===1){
+    g.fillStyle="#3f9142";g.fillRect(FIELD.x,FIELD.y,FIELD.w,FIELD.h);
+    for(let i=0;i<45;i++){
+      g.fillStyle=i%2?"rgba(46,125,50,.16)":"rgba(102,187,106,.14)";
+      g.beginPath();g.ellipse(FIELD.x+rand()*FIELD.w,FIELD.y+rand()*FIELD.h,18+rand()*42,8+rand()*18,rand()*3,0,7);g.fill();
+    }
+  }else{
+    const stripes=idx===2?10:12;
+    const cols=idx===2?["#1e8a42","#25a34c"]:idx===3?["#1c7f3e","#239a49"]:idx===4?["#176b35","#1f8743"]:["#1a7f3c","#27a84f"];
+    for(let i=0;i<stripes;i++){
+      g.fillStyle=cols[i%2];
+      g.fillRect(FIELD.x+i*FIELD.w/stripes,FIELD.y,FIELD.w/stripes+1,FIELD.h);
+    }
+    if(idx>=4){
+      // Світло прожекторів на газоні.
+      for(const [lx,ly] of [[180,150],[780,150],[180,390],[780,390]]){
+        const grad=g.createRadialGradient(lx,ly,10,lx,ly,240);
+        grad.addColorStop(0,"rgba(255,255,220,.16)");grad.addColorStop(1,"rgba(255,255,220,0)");
+        g.fillStyle=grad;g.fillRect(FIELD.x,FIELD.y,FIELD.w,FIELD.h);
+      }
+    }
+  }
+  // Розмітка: у дворі крейда стерта й пунктирна, далі — чітка біла.
+  g.strokeStyle=idx===0?"rgba(255,255,255,.55)":idx===1?"rgba(255,255,255,.78)":"rgba(255,255,255,.94)";
+  g.lineWidth=idx===0?3:3.2;
+  if(idx===0)g.setLineDash([16,11]);
+  g.strokeRect(FIELD.x,FIELD.y,FIELD.w,FIELD.h);
+  g.beginPath();g.moveTo(W/2,FIELD.y);g.lineTo(W/2,FIELD.y+FIELD.h);g.stroke();
+  g.beginPath();g.arc(W/2,GOAL_Y,62,0,7);g.stroke();
+  g.strokeRect(GOAL_R-130,GOAL_Y-105,130,210);
+  g.strokeRect(GOAL_L,GOAL_Y-105,130,210);
+  if(idx>=2){
+    g.beginPath();g.arc(W/2,GOAL_Y,4,0,7);g.fillStyle="#fff";g.fill();
+    g.beginPath();g.arc(GOAL_L+92,GOAL_Y,3.5,0,7);g.arc(GOAL_R-92,GOAL_Y,3.5,0,7);g.fill();
+  }
+  g.setLineDash([]);
+  drawGoalOn(g,GOAL_R,1,idx);drawGoalOn(g,GOAL_L,-1,idx);
+  drawAdBoards(g,idx);
+}
+let venueArtCache=null;
+function getVenueArt(){
+  const idx=venueIndex();
+  if(venueArtCache&&venueArtCache.idx===idx)return venueArtCache;
+  const points=makeCrowdPoints(idx);
+  const bg=makeLayer(),g=bg.getContext("2d");
+  drawVenueSurroundings(g,idx);
+  drawVenueField(g,idx);
+  venueArtCache={
+    idx,bg,points,
+    homeCount:points.filter(p=>p.team===0).length,
+    awayCount:points.filter(p=>p.team===1).length,
+    normal:[renderCrowdLayer(points,0,idx,false),renderCrowdLayer(points,1,idx,false)],
+    cheer:[renderCrowdLayer(points,0,idx,true),renderCrowdLayer(points,1,idx,true)]
+  };
+  return venueArtCache;
+}
+function drawVenue(){
+  const art=getVenueArt();
+  ctx.drawImage(art.bg,0,0);
+  const now=performance.now();
+  const cheering=now<crowdCheer.until;
+  for(let team=0;team<2;team++){
+    const active=cheering&&crowdCheer.team===team;
+    // Фанати команди, що забила, стрибають і махають шарфами/руками:
+    // чергуємо звичайний і святковий шари трибуни.
+    const layer=active&&Math.floor(now/180)%2===0?art.cheer[team]:art.normal[team];
+    const yOff=active?-Math.abs(Math.sin(now/95))*2.5:0;
+    ctx.drawImage(layer,0,yOff);
+  }
 }
 function drawPlayer(p,L){
   const kit=p.isUser?"#facc15":p.role==="gk"?(p.team===0?"#06b6d4":"#f59e0b"):p.team===0?"#2563eb":L.kit;
