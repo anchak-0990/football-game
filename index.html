@@ -21,18 +21,22 @@
   .panel h1{margin:0 0 4px;font-size:clamp(26px,5vw,42px);letter-spacing:1px}
   .panel h2{margin:0 0 8px;font-size:clamp(20px,4vw,30px)}
   .sub{color:#b9ffd9;margin:4px 0 12px;font-size:15px;line-height:1.45}
-  .career{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:10px 0}
-  .step{background:#0a2a1b;border:1px solid #2e7d5b;border-radius:999px;padding:5px 10px;font-size:12.5px;color:#9fd8ba}
+  .career{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:10px 0}
+  .step{appearance:none;background:#0a2a1b;border:2px solid #2e7d5b;border-radius:999px;min-height:44px;padding:10px 14px;font:inherit;font-size:13px;line-height:1.2;color:#9fd8ba;cursor:pointer;touch-action:manipulation;transition:transform .12s,box-shadow .12s,border-color .12s}
+  button.step:hover{border-color:#86efac;transform:translateY(-1px)}
+  button.step:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  button.step:active{transform:scale(.97)}
   .step.done{background:#14532d;color:#d1fae5;border-color:#4ade80}
   .step.now{background:#facc15;color:#422006;border-color:#fde047;font-weight:800}
+  .step.selected{box-shadow:0 0 0 3px #fff,0 0 18px rgba(250,204,21,.65);border-color:#fff;font-weight:900}
+  .step.locked{opacity:.58;cursor:not-allowed}
+  .step.champion{cursor:default}
   .bigBtn{display:block;width:100%;margin:8px 0;padding:14px;border:none;border-radius:14px;background:linear-gradient(180deg,#4ade80,#16a34a);color:#052e16;font-size:19px;font-weight:900;cursor:pointer}
   .bigBtn:active{transform:scale(.98)}
   .ghostBtn{display:block;width:100%;margin:8px 0;padding:11px;border:1px solid #35a06b;border-radius:14px;background:#0d2b1e;color:#d1fae5;font-size:16px;font-weight:700;cursor:pointer}
   .posGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 0}
   .modeGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0}
   @media(max-width:620px){.modeGrid{grid-template-columns:1fr}}
-  .leagueGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0}
-  @media(max-width:620px){.leagueGrid{grid-template-columns:1fr 1fr}}
   .posBtn:disabled{opacity:.45;cursor:default}
   #btnSwitch{display:none;grid-column:1/-1;height:46px;border-radius:999px;background:rgba(124,58,237,.85);font-size:13px}
   body.teamMode #btnSwitch{display:block}
@@ -103,8 +107,8 @@
     .panel{max-width:min(940px,99%);padding:10px 14px;border-radius:14px}
     .panel h1{font-size:25px}.panel h2{font-size:19px;margin-bottom:5px}
     .sub{font-size:13px;margin:3px 0 7px;line-height:1.35}
-    .career{margin:6px 0;gap:4px}.step{font-size:11.5px;padding:4px 8px}
-    .posGrid,.modeGrid,.leagueGrid{gap:6px;margin:6px 0}
+    .career{margin:6px 0;gap:5px}.step{font-size:11.5px;min-height:40px;padding:8px 10px}
+    .posGrid,.modeGrid{gap:6px;margin:6px 0}
     .posBtn{padding:7px 5px;font-size:13px}.posBtn small{font-size:10.5px}
     .bigBtn{padding:10px;margin:6px 0;font-size:17px}
     .ghostBtn{padding:8px;margin:6px 0;font-size:14px}
@@ -159,11 +163,9 @@
       <div class="panel">
         <h1>⚽ ФУТБОЛІСТ</h1>
         <p class="sub">Пройди шлях від двору до фіналу Чемпіонату світу. Обери режим: «Один гравець» — простий формат, ти нападник; «Моя позиція» — одна роль у команді; «Команда» — перемикання між партнерами. Кількість гравців обирається окремо.</p>
-        <div class="career" id="careerSteps"></div>
-        <p class="sub" id="menuInfo"></p>
-        <h2 style="font-size:18px">🏟️ Ліга матчу</h2>
-        <div class="leagueGrid" id="leagueMenu"></div>
+        <div class="career" id="careerSteps" aria-label="Шлях кар’єри: натискай на лігу, щоб вибрати матч"></div>
         <p class="sub" id="leagueInfo"></p>
+        <p class="sub" id="menuInfo"></p>
         <h2 style="font-size:18px">🎮 Режим гри</h2>
         <div class="modeGrid" id="modeMenu"></div>
         <h2 style="font-size:18px">👥 Кількість гравців</h2>
@@ -212,9 +214,8 @@
       <div class="panel">
         <h2 id="endTitle">Матч завершено</h2>
         <p class="sub" id="endText"></p>
-        <div class="career" id="careerStepsEnd"></div>
-        <h2 style="font-size:17px">🏟️ Ліга наступного матчу</h2>
-        <div class="leagueGrid" id="leagueEnd"></div>
+        <div class="career" id="careerStepsEnd" aria-label="Шлях кар’єри: натискай на лігу, щоб вибрати наступний матч"></div>
+        <p class="sub" id="leagueInfoEnd"></p>
         <h2 style="font-size:17px">🎮 Режим і позиція в наступному матчі</h2>
         <div class="modeGrid" id="modeEnd"></div>
         <div class="posGrid" id="sizeEnd"></div>
@@ -661,27 +662,28 @@ function renderShop(el){
   }
 }
 function renderShops(){renderShop($("shopMenu"));renderShop($("shopPause"));}
-function renderLeagues(){
-  const unlocked=unlockedLeagueIndex(),selected=leagueIndex();
-  for(const id of ["leagueMenu","leagueEnd"]){
-    const el=$(id);if(!el)continue;el.innerHTML="";
-    LEAGUES.forEach((L,i)=>{
-      const btn=document.createElement("button");
-      const locked=i>unlocked,passed=save.champion||i<save.league;
-      btn.className="posBtn"+(i===selected?" sel":"");
-      btn.disabled=locked;
-      btn.innerHTML=(locked?"🔒 ":passed?"✅ ":i===save.league?"⭐ ":"")+L.name.replace(" — ФІНАЛ","")+
-        "<small>"+(locked?"спочатку пройди попередню лігу":i<save.league?"пройдено · легше, нагорода менша":save.champion&&i===LEAGUES.length-1?"фінал чемпіона":"поточна ліга кар’єри")+"</small>";
-      btn.onclick=()=>{audio();save.playLeague=i;persist("ліга матчу: "+L.name);venueArtCache=null;renderLeagues();refreshMenu();
-        if(!$("endOv").classList.contains("hidden"))$("nextBtn").textContent="▶ ГРАТИ: "+L.name;
-        toast(i<save.league?"🏟️ Повертаєшся в «"+L.name+"»: суперники слабші, нагорода менша, кар’єра не відкочується":"🏟️ Матч: "+L.name+" проти «"+L.opp+"»");};
-      el.appendChild(btn);
-    });
+function selectLeague(i){
+  const L=LEAGUES[i],unlocked=unlockedLeagueIndex();
+  audio();
+  if(i>unlocked){
+    toast("🔒 «"+L.name.replace(" — ФІНАЛ","")+"» ще закрита: спочатку пройди «"+LEAGUES[i-1].name.replace(" — ФІНАЛ","")+"»");
+    return;
   }
-  const L=league(),V=VENUES[leagueIndex()];
-  $("leagueInfo").innerHTML=isReplayLeague()
-    ?"🔁 Повторна ліга: ти вже тренований, а суперники тут початківці. Нагороди — <b>40%</b> від звичайних цієї ліги, щоб не фармити монети."
-    :"⭐ Це поточна ліга твоєї кар’єри. Пройдені ліги можна вибирати знову в будь-який момент.";
+  save.playLeague=i;
+  persist("ліга матчу: "+L.name);
+  venueArtCache=null;
+  refreshMenu();
+  if(!$("endOv").classList.contains("hidden"))$("nextBtn").textContent="▶ ГРАТИ: "+L.name;
+  toast(i<save.league?"🏟️ Повертаєшся в «"+L.name+"»: суперники слабші, нагорода менша, кар’єра не відкочується":"🏟️ Матч: "+L.name+" проти «"+L.opp+"»");
+}
+function renderLeagues(){
+  careerHtml($("careerSteps"));
+  careerHtml($("careerStepsEnd"));
+  const info=isReplayLeague()
+    ?"👆 Натискай на написи ліг вище, щоб перемикатися. 🔁 Зараз вибрано повторну лігу: суперники слабші, нагороди — <b>40%</b> від звичайних, щоб не фармити монети."
+    :"👆 Натискай на написи ліг вище, щоб перемикатися: ✅ — пройдені, ⭐ — поточна, 🔒 — ще закриті.";
+  $("leagueInfo").innerHTML=info;
+  $("leagueInfoEnd").innerHTML=info;
 }
 function renderModes(){
   for(const id of ["modeMenu","modeEnd"]){
@@ -737,14 +739,23 @@ function renderPositions(){
     POSITIONS[save.position].task+" Позицію можна змінити перед кожним матчем; кар’єра й тренування спільні.";
 }
 function careerHtml(el){
+  if(!el)return;
   el.innerHTML="";
+  const unlocked=unlockedLeagueIndex(),selected=leagueIndex();
   LEAGUES.forEach((L,i)=>{
-    const s=document.createElement("span");
-    s.className="step"+(save.champion||i<save.league?" done":i===save.league?" now":"");
-    s.textContent=(save.champion||i<save.league?"✅ ":i===save.league?"⭐ ":"")+L.name.replace(" — ФІНАЛ","");
-    el.appendChild(s);
+    const locked=i>unlocked,passed=save.champion||i<save.league,current=!save.champion&&i===save.league;
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.className="step"+(passed?" done":current?" now":"")+(locked?" locked":"")+(i===selected?" selected":"");
+    btn.textContent=(locked?"🔒 ":passed?"✅ ":current?"⭐ ":"")+L.name.replace(" — ФІНАЛ","");
+    btn.title=locked?"Закрито: спочатку пройди попередню лігу":i<save.league?"Вибрати пройдену лігу: легше, нагорода менша":"Вибрати поточну лігу кар’єри";
+    btn.setAttribute("aria-label",btn.title+": "+L.name);
+    btn.setAttribute("aria-pressed",i===selected?"true":"false");
+    if(locked)btn.setAttribute("aria-disabled","true");
+    btn.onclick=()=>selectLeague(i);
+    el.appendChild(btn);
   });
-  if(save.champion){const s=document.createElement("span");s.className="step done";s.textContent="🏆 ЧЕМПІОН СВІТУ";el.appendChild(s);}
+  if(save.champion){const s=document.createElement("span");s.className="step done champion";s.textContent="🏆 ЧЕМПІОН СВІТУ";el.appendChild(s);}
 }
 function refreshMenu(){
   careerHtml($("careerSteps"));careerHtml($("careerStepsEnd"));
