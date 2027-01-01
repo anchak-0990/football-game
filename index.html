@@ -869,19 +869,33 @@ function inputVec(){
 function sprinting(){return !!(keys.ShiftLeft||keys.ShiftRight||touchSprint);}
 if("ontouchstart" in window||navigator.maxTouchPoints>0)document.body.classList.add("touch");
 const joy=$("joy"),knob=$("joyKnob");let joyId=null;
+function joyReset(){
+  joyId=null;joyVec={x:0,y:0};
+  const base=(joy.clientWidth-knob.clientWidth)/2;
+  knob.style.left=base+"px";knob.style.top=base+"px";
+}
 function joyMove(e){
   const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-  let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),max=r.width/2-8;
-  if(d>max){dx*=max/d;dy*=max/d;}
+  let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy);
+  // Ручка не виходить за основу джойстика: інакше при повному нахилі вона
+  // залазила б на край поля. Повний нахил = повна швидкість, як раніше.
+  const max=(joy.clientWidth-knob.clientWidth)/2;
+  if(d>max&&d>0){dx*=max/d;dy*=max/d;}
   const base=(joy.clientWidth-knob.clientWidth)/2;
   knob.style.left=(base+dx)+"px";knob.style.top=(base+dy)+"px";
-  joyVec={x:dx/max,y:dy/max};
-  if(Math.hypot(joyVec.x,joyVec.y)<0.18)joyVec={x:0,y:0};
+  // Мертва зона 15% ходу; далі швидкість росте від нуля пропорційно нахилу,
+  // без стрибка одразу за межею мертвої зони.
+  const mag=max>0?Math.hypot(dx,dy)/max:0,DEAD=0.15;
+  if(mag<=DEAD)joyVec={x:0,y:0};
+  else{const k=((mag-DEAD)/(1-DEAD))/mag;joyVec={x:dx/max*k,y:dy/max*k};}
 }
-joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);audio();joyMove(e);});
+joy.addEventListener("pointerdown",e=>{if(joyId!==null)return;e.preventDefault();joyId=e.pointerId;try{joy.setPointerCapture(joyId);}catch(_){}audio();joyMove(e);});
 joy.addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e);});
-const joyEnd=e=>{if(e.pointerId===joyId){joyId=null;joyVec={x:0,y:0};const base=(joy.clientWidth-knob.clientWidth)/2;knob.style.left=base+"px";knob.style.top=base+"px";}};
+const joyEnd=e=>{if(e.pointerId===joyId)joyReset();};
 joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
+// Без дотику — без руху: втрата фокуса/згортання теж скидає джойстик у центр.
+window.addEventListener("blur",joyReset);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)joyReset();});
 function bindHold(el,on,off){
   el.addEventListener("pointerdown",e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId);}catch(_){}audio();on();});
   el.addEventListener("pointerup",e=>{e.preventDefault();off&&off();});
