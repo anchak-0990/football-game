@@ -107,7 +107,7 @@
     .iconBtn{padding:5px 9px;font-size:14px}
     #stage{flex:1;min-height:0;width:100%;margin:0 auto;aspect-ratio:auto;border-radius:10px;background:#000}
     /* Горизонтально: поле в центрі між чорними смугами, кнопки лише на смугах. */
-    body.touch canvas{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100% - 248px),calc((100dvh - 42px)*16/9));height:auto;aspect-ratio:16/9}
+    body.touch canvas{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100% - 248px),calc((100dvh - 48px)*16/9));height:auto;aspect-ratio:16/9}
     #saveNote{display:none}
     #touch{inset:0;padding:6px 10px;align-items:center}
     #joy{width:112px;height:112px;background:rgba(255,255,255,.10)}
@@ -134,7 +134,7 @@
   }
   @media(orientation:landscape) and (max-height:400px){
     #hudCards{display:none}
-    body.touch canvas{width:min(calc(100% - 216px),calc((100dvh - 42px)*16/9))}
+    body.touch canvas{width:min(calc(100% - 216px),calc((100dvh - 48px)*16/9))}
     #joy{width:96px;height:96px}#joyKnob{width:42px;height:42px;left:27px;top:27px}
     #touchBtns{grid-template-columns:72px;gap:5px}
     #btnShoot{width:60px;height:60px}#btnPass,#btnFeint,#btnSprint{width:52px;height:52px;font-size:10.5px}
