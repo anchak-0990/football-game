@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>⚽ ФУТБОЛІСТ — Anchak Games</title>
+<title>⚽ ФУТБОЛ — Anchak Games</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;background:#071a12;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
@@ -148,7 +148,7 @@
   <div id="topbar">
     <a id="catalogBtn" href="https://anchak-0990.github.io/anchak-games/">← До каталогу</a>
     <div id="hud">
-      <span class="pill" id="hudLeague">⚽ ФУТБОЛІСТ</span>
+      <span class="pill" id="hudLeague">⚽ ФУТБОЛ</span>
       <span class="pill" id="hudScore">ТИ 0 : 0 СУПЕРНИК</span>
       <span class="pill" id="hudTime">0′</span>
       <span class="pill" id="hudCards">🟨 0 🟥 0 : 🟨 0 🟥 0</span>
@@ -177,9 +177,9 @@
 
     <div class="overlay" id="menuOv">
       <div class="panel">
-        <h1>⚽ ФУТБОЛІСТ</h1>
+        <h1>⚽ ФУТБОЛ</h1>
         <p class="sub">Пройди шлях від двору до фіналу Чемпіонату світу. Обери режим: «Один гравець» — простий формат, ти нападник; «Моя позиція» — одна роль у команді; «Команда» — перемикання між партнерами. Кількість гравців обирається окремо.</p>
-        <div class="career" id="careerSteps" aria-label="Шлях кар’єри: натискай на лігу, щоб вибрати матч"></div>
+        <div class="career" id="careerSteps" aria-label="Спортивний шлях: натискай на лігу, щоб вибрати матч"></div>
         <p class="sub" id="leagueInfo"></p>
         <p class="sub" id="menuInfo"></p>
         <h2 style="font-size:18px">🎮 Режим гри</h2>
@@ -191,7 +191,7 @@
         <div class="posGrid" id="positionMenu"></div>
         <p class="sub" id="roleInfo"></p>
         <button class="bigBtn" id="playBtn">▶ ГРАТИ</button>
-        <button class="ghostBtn hidden" id="newBtn">🔄 Нова кар’єра (скинути прогрес)</button>
+        <button class="ghostBtn hidden" id="newBtn">🔄 Новий спорт (скинути прогрес)</button>
         <div class="controlsText">
           ⌨️ <b>WASD</b> або <b>стрілки</b> — рух у будь-якій розкладці<br>
           🟢 <b>Q / C</b> — пас партнеру (напрям руху підказує, кому). Без м’яча — попросити пас<br>
@@ -222,7 +222,7 @@
         <h2 style="font-size:19px">🏋️ Тренування</h2>
         <div class="shop" id="shopPause"></div>
         <button class="bigBtn" id="resumeBtn">▶ ПРОДОВЖИТИ МАТЧ</button>
-        <button class="ghostBtn" id="quitBtn">🏠 Вийти в меню (кар’єру збережено, цей матч не зарахується)</button>
+        <button class="ghostBtn" id="quitBtn">🏠 Вийти в меню (прогрес спорту збережено, цей матч не зарахується)</button>
       </div>
     </div>
 
@@ -230,7 +230,7 @@
       <div class="panel">
         <h2 id="endTitle">Матч завершено</h2>
         <p class="sub" id="endText"></p>
-        <div class="career" id="careerStepsEnd" aria-label="Шлях кар’єри: натискай на лігу, щоб вибрати наступний матч"></div>
+        <div class="career" id="careerStepsEnd" aria-label="Спортивний шлях: натискай на лігу, щоб вибрати наступний матч"></div>
         <p class="sub" id="leagueInfoEnd"></p>
         <h2 style="font-size:17px">🎮 Режим і позиція в наступному матчі</h2>
         <div class="modeGrid" id="modeEnd"></div>
@@ -288,7 +288,7 @@ function feintUnlocked(){return save.up.dribble>=1;}
 const W=960,H=540, FIELD={x:42,y:62,w:876,h:416};
 const GOAL_Y=H/2, GOAL_R=FIELD.x+FIELD.w, GOAL_L=FIELD.x;
 function goalHalf(){return {1:46,3:58,5:64,7:68}[save.teamSize]||68;} // менші склади — вужчі ворота
-// Локації кар’єри: кількість глядачів нижче — це саме стільки фігур/точок
+// Локації спорту: кількість глядачів нижче — це саме стільки фігур/точок
 // малюється на трибунах, а рівень шуму росте разом із розміром арени.
 const VENUES=[
  {place:"Двір між будинками",crowd:7,level:0.03,ambient:0.0015},
@@ -606,7 +606,7 @@ function endMatch(){
     save.wins++;const reward=Math.max(1,Math.round(L.winCoins*rewardScale()));save.coins+=reward;M.earned+=reward;
     if(replay){
       title="🎉 ПЕРЕМОГА "+M.score+" : "+M.oppScore+"!";
-      text="Повторний матч у лізі «"+L.name+"» виграно!"+pensText+" Нагорода менша, ніж у кар’єрі: 🪙"+reward+". Прогрес кар’єри не змінився — поточна ліга далі <b>"+LEAGUES[unlockedLeagueIndex()].name+"</b>.";
+      text="Повторний матч у лізі «"+L.name+"» виграно!"+pensText+" Нагорода менша, ніж у спорті: 🪙"+reward+". Прогрес спорту не змінився — поточна ліга далі <b>"+LEAGUES[unlockedLeagueIndex()].name+"</b>.";
     }else if(idx>=LEAGUES.length-1){
       save.champion=true;save.playLeague=idx;title="🏆 ЧЕМПІОН СВІТУ!";
       text="Фінал виграно "+M.score+" : "+M.oppScore+(teamMode()?" у режимі «Команда»":soloMode()?" у режимі «Один гравець»":" на позиції «"+POSITIONS[save.position].name+"»")+" ("+teamSize()+"×"+teamSize()+")"+"!"+pensText+" Нагорода 🪙"+reward+". Мрія здійснилася, чемпіоне! ⭐ Тепер можна повертатися в пройдені ліги й грати з початківцями.";
@@ -618,7 +618,7 @@ function endMatch(){
   }else{
     title="😞 Поразка "+M.score+" : "+M.oppScore;
     text=replay
-      ?"Цього разу навіть у повторній лізі «"+L.name+"» суперник був сильніший."+pensText+" Кар’єра не відкотилася. Монети за чесні дії лишаються з тобою."
+      ?"Цього разу навіть у повторній лізі «"+L.name+"» суперник був сильніший."+pensText+" Прогрес спорту не відкотився. Монети за чесні дії лишаються з тобою."
       :"«"+L.opp+"» цього разу сильніші."+pensText+" Монети за голи, паси, сейви й відбори лишаються з тобою. Потренуйся — і реванш: <b>"+L.name+"</b>.";
   }
   text+="<br>За матч зароблено: <b>🪙"+M.earned+"</b>.";
@@ -690,7 +690,7 @@ function selectLeague(i){
   venueArtCache=null;
   refreshMenu();
   if(!$("endOv").classList.contains("hidden"))$("nextBtn").textContent="▶ ГРАТИ: "+L.name;
-  toast(i<save.league?"🏟️ Повертаєшся в «"+L.name+"»: суперники слабші, нагорода менша, кар’єра не відкочується":"🏟️ Матч: "+L.name+" проти «"+L.opp+"»");
+  toast(i<save.league?"🏟️ Повертаєшся в «"+L.name+"»: суперники слабші, нагорода менша, прогрес спорту не відкочується":"🏟️ Матч: "+L.name+" проти «"+L.opp+"»");
 }
 function renderLeagues(){
   careerHtml($("careerSteps"));
@@ -750,9 +750,9 @@ function renderPositions(){
       el.appendChild(btn);
     }
   }
-  $("roleInfo").textContent=teamMode()?"🎮 У режимі «Команда» позицію обирати не треба: ти керуєш усією командою по черзі, з перемиканням гравців. Нічия — серія пенальті. Кар’єра й тренування спільні.":
+  $("roleInfo").textContent=teamMode()?"🎮 У режимі «Команда» позицію обирати не треба: ти керуєш усією командою по черзі, з перемиканням гравців. Нічия — серія пенальті. Спорт і тренування спільні.":
     soloMode()?"👤 У режимі «Один гравець» ти завжди нападник — як на самому старті гри: ведеш м’яч, обводиш суперників і забиваєш, партнери допомагають, якщо формат більший за 1×1.":
-    POSITIONS[save.position].task+" Позицію можна змінити перед кожним матчем; кар’єра й тренування спільні.";
+    POSITIONS[save.position].task+" Позицію можна змінити перед кожним матчем; спорт і тренування спільні.";
 }
 function careerHtml(el){
   if(!el)return;
@@ -764,7 +764,7 @@ function careerHtml(el){
     btn.type="button";
     btn.className="step"+(passed?" done":current?" now":"")+(locked?" locked":"")+(i===selected?" selected":"");
     btn.textContent=(locked?"🔒 ":passed?"✅ ":current?"⭐ ":"")+L.name.replace(" — ФІНАЛ","");
-    btn.title=locked?"Закрито: спочатку пройди попередню лігу":i<save.league?"Вибрати пройдену лігу: легше, нагорода менша":"Вибрати поточну лігу кар’єри";
+    btn.title=locked?"Закрито: спочатку пройди попередню лігу":i<save.league?"Вибрати пройдену лігу: легше, нагорода менша":"Вибрати поточну лігу спорту";
     btn.setAttribute("aria-label",btn.title+": "+L.name);
     btn.setAttribute("aria-pressed",i===selected?"true":"false");
     if(locked)btn.setAttribute("aria-disabled","true");
@@ -1511,7 +1511,7 @@ function releaseShot(){
 function botSkill(p){
   const sizeAdj={1:-0.04,3:-0.02,5:0,7:0.01}[teamSize()];
   if(p.team===1)return clamp(league().aiSkill+sizeAdj-(teamMode()?0.07:0),0.15,0.75);
-  const partner=clamp(0.46+leagueIndex()*0.035+(teamMode()?0.09:0)+(M&&M.user&&M.user.role==="gk"?0.05:0)-sizeAdj,0.42,0.70); // партнери теж сильнішають із кар’єрою
+  const partner=clamp(0.46+leagueIndex()*0.035+(teamMode()?0.09:0)+(M&&M.user&&M.user.role==="gk"?0.05:0)-sizeAdj,0.42,0.70); // партнери теж сильнішають із просуванням у спорті
   // Воротар тепер ручний (сам не їздить), тож партнери грають у повну силу.
   return partner;
 }
@@ -2793,10 +2793,10 @@ function drawPlayer(p,L){
 // ---------- кнопки ----------
 $("playBtn").onclick=()=>{audio();save.started=true;persist();newMatch();};
 $("newBtn").onclick=()=>{
-  if(confirm("Почати нову кар’єру? Ліги, монети й тренування скинуться.")){
+  if(confirm("Почати новий спорт? Ліги, монети й тренування скинуться.")){
     const muted=save.muted,position=save.position,md=save.mode,ts=save.teamSize;
     save=defaultSave();save.muted=muted;save.position=position;save.mode=md;save.teamSize=ts;M=null;mode="menu";venueArtCache=null;
-    persist("нова кар’єра");renderLeagues();renderModes();renderSizes();renderPositions();refreshMenu();
+    persist("новий спорт");renderLeagues();renderModes();renderSizes();renderPositions();refreshMenu();
   }
 };
 $("nextBtn").onclick=()=>{audio();newMatch();};
